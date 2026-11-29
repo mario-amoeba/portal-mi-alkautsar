@@ -3,37 +3,500 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Digital MI Al Kautsar Banyuroto</title>
+  <title>Portal Digital MI Al-Kautsar Banyuroto — Schema Builder</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #f3f7f4; color: #1f2933; min-height: 100vh; display: flex; flex-direction: column; }
-    header { background: #14532d; color: #ffffff; padding: 24px 16px; text-align: center; }
-    header p { margin-top: 6px; font-size: 0.95rem; opacity: 0.92; }
-    main { flex: 1; max-width: 780px; width: 100%; margin: 32px auto; padding: 0 16px; }
-    .card { background: #ffffff; border-radius: 10px; padding: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
-    h2 { color: #14532d; margin-bottom: 12px; font-size: 1.25rem; }
-    p { line-height: 1.65; color: #475569; }
-    .badge { display: inline-block; margin-top: 16px; background: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; }
-    footer { text-align: center; padding: 16px; font-size: 0.85rem; color: #64748b; }
+    :root {
+      --bg: #0f1714;
+      --panel: #16211d;
+      --panel-2: #1c2a25;
+      --border: #2a3d36;
+      --text: #eef5f2;
+      --muted: #9ab0a7;
+      --accent: #3ecf8e;
+      --accent-hover: #34b87d;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: rgba(62, 207, 142, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(62, 207, 142, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .table-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td.input-cell {
+      text-align: left;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082015;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      padding: 7px 10px;
+    }
+
+    pre {
+      margin: 0;
+      background: #0a100e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      color: #d1fae5;
+    }
+
+    .sql-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .sql-header h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>Portal Digital MI Al Kautsar Banyuroto</h1>
-    <p>Sistem Informasi &amp; Layanan Digital Madrasah</p>
+    <div class="brand">
+      <h1>Portal Digital MI Al-Kautsar Banyuroto</h1>
+      <p>Perancang Kolom Tabel &amp; Generator SQL untuk Basis Data Supabase</p>
+    </div>
+    <span class="badge">Status: Tahap Awal Aktif</span>
   </header>
+
   <main>
     <section class="card">
-      <h2>Selamat Datang</h2>
-      <p>
-        Portal resmi MI Al Kautsar Banyuroto sedang dikembangkan bertahap dan akan
-        dihubungkan dengan basis data Supabase serta dipublikasikan melalui Netlify.
+      <div class="table-meta">
+        <div>
+          <label for="schemaName">Schema</label>
+          <input id="schemaName" type="text" value="public" />
+        </div>
+        <div>
+          <label for="tableName">Nama Tabel</label>
+          <input id="tableName" type="text" value="pengumuman_madrasah" />
+        </div>
+        <div>
+          <label for="tableDesc">Deskripsi (Catatan)</label>
+          <input id="tableDesc" type="text" placeholder="Contoh: Data pengumuman kegiatan sekolah" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:left; width: 22%;">Column Name</th>
+              <th style="text-align:left; width: 18%;">Type</th>
+              <th style="text-align:left; width: 20%;">Default Value</th>
+              <th style="width: 8%;">Primary</th>
+              <th style="width: 8%;">Nullable</th>
+              <th style="width: 8%;">Identity</th>
+              <th style="width: 8%;">Unique</th>
+              <th style="width: 8%;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="columnsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-secondary" id="addColumnBtn">+ Add Column</button>
+        <button type="button" class="btn-primary" id="generateSqlBtn">Generate SQL</button>
+      </div>
+      <p class="hint">
+        Tips: Isi <em>Default Value</em> dengan ekspresi SQL bila perlu (misalnya <code>now()</code>, <code>gen_random_uuid()</code>, atau <code>true</code>).
       </p>
-      <span class="badge">Status: Tahap Awal Aktif</span>
+    </section>
+
+    <section class="card">
+      <div class="sql-header">
+        <h2>Pratinjau SQL Supabase</h2>
+        <button type="button" class="btn-secondary" id="copySqlBtn">Salin SQL</button>
+      </div>
+      <pre id="sqlOutput"></pre>
     </section>
   </main>
-  <footer>
-    &copy; 2026 MI Al Kautsar Banyuroto. Seluruh hak cipta dilindungi.
-  </footer>
+
+  <script>
+    const DATA_TYPES = [
+      "bigint",
+      "integer",
+      "text",
+      "varchar(255)",
+      "boolean",
+      "timestamptz",
+      "date",
+      "uuid",
+      "numeric",
+      "jsonb"
+    ];
+
+    const initialColumns = [
+      {
+        name: "id",
+        type: "bigint",
+        defaultValue: "",
+        primary: true,
+        nullable: false,
+        identity: true,
+        unique: false
+      },
+      {
+        name: "created_at",
+        type: "timestamptz",
+        defaultValue: "now()",
+        primary: false,
+        nullable: false,
+        identity: false,
+        unique: false
+      },
+      {
+        name: "judul",
+        type: "text",
+        defaultValue: "",
+        primary: false,
+        nullable: false,
+        identity: false,
+        unique: false
+      }
+    ];
+
+    let columns = structuredClone(initialColumns);
+
+    const columnsBody = document.getElementById("columnsBody");
+    const sqlOutput = document.getElementById("sqlOutput");
+
+    function renderColumns() {
+      columnsBody.innerHTML = "";
+
+      columns.forEach((col, idx) => {
+        const tr = document.createElement("tr");
+
+        const typeOptions = DATA_TYPES.map(
+          (t) => `<option value="${t}" ${col.type === t ? "selected" : ""}>${t}</option>`
+        ).join("");
+
+        tr.innerHTML = `
+          <td class="input-cell">
+            <input type="text" data-field="name" data-idx="${idx}" value="${escapeAttr(col.name)}" placeholder="nama_kolom" />
+          </td>
+          <td class="input-cell">
+            <select data-field="type" data-idx="${idx}">${typeOptions}</select>
+          </td>
+          <td class="input-cell">
+            <input type="text" data-field="defaultValue" data-idx="${idx}" value="${escapeAttr(col.defaultValue)}" placeholder="NULL / now()" />
+          </td>
+          <td><input type="checkbox" data-field="primary" data-idx="${idx}" ${col.primary ? "checked" : ""} /></td>
+          <td><input type="checkbox" data-field="nullable" data-idx="${idx}" ${col.nullable ? "checked" : ""} /></td>
+          <td><input type="checkbox" data-field="identity" data-idx="${idx}" ${col.identity ? "checked" : ""} /></td>
+          <td><input type="checkbox" data-field="unique" data-idx="${idx}" ${col.unique ? "checked" : ""} /></td>
+          <td>
+            <button type="button" class="btn-danger" data-remove="${idx}" title="Hapus kolom">✕</button>
+          </td>
+        `;
+
+        columnsBody.appendChild(tr);
+      });
+
+      generateSQL();
+    }
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;");
+    }
+
+    function sanitizeIdentifier(value, fallback) {
+      const cleaned = (value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, "_")
+        .replace(/^_+|_+$/g, "");
+      return cleaned || fallback;
+    }
+
+    function generateSQL() {
+      const schema = sanitizeIdentifier(document.getElementById("schemaName").value, "public");
+      const table = sanitizeIdentifier(document.getElementById("tableName").value, "tabel_baru");
+      const desc = document.getElementById("tableDesc").value.trim();
+
+      const primaryCols = [];
+      const lines = columns.map((col, i) => {
+        const colName = sanitizeIdentifier(col.name, `kolom_${i + 1}`);
+        const parts = [`  ${colName} ${col.type}`];
+
+        if (col.identity) {
+          parts.push("generated by default as identity");
+        }
+
+        if (col.defaultValue && col.defaultValue.trim() !== "") {
+          parts.push(`default ${col.defaultValue.trim()}`);
+        }
+
+        if (!col.nullable && !col.primary) {
+          parts.push("not null");
+        } else if (col.primary) {
+          parts.push("not null");
+        }
+
+        if (col.unique && !col.primary) {
+          parts.push("unique");
+        }
+
+        if (col.primary) {
+          primaryCols.push(colName);
+        }
+
+        return parts.join(" ");
+      });
+
+      if (primaryCols.length > 0) {
+        lines.push(`  primary key (${primaryCols.join(", ")})`);
+      }
+
+      let sql = `create table ${schema}.${table} (\n${lines.join(",\n")}\n);`;
+
+      if (desc) {
+        const safeDesc = desc.replace(/'/g, "''");
+        sql += `\n\ncomment on table ${schema}.${table} is '${safeDesc}';`;
+      }
+
+      sqlOutput.textContent = sql;
+    }
+
+    columnsBody.addEventListener("input", (e) => {
+      const idx = e.target.dataset.idx;
+      const field = e.target.dataset.field;
+      if (idx === undefined || !field) return;
+
+      if (e.target.type === "checkbox") {
+        columns[idx][field] = e.target.checked;
+      } else {
+        columns[idx][field] = e.target.value;
+      }
+      generateSQL();
+    });
+
+    columnsBody.addEventListener("change", (e) => {
+      const idx = e.target.dataset.idx;
+      const field = e.target.dataset.field;
+      if (idx === undefined || !field) return;
+
+      if (e.target.type === "checkbox") {
+        columns[idx][field] = e.target.checked;
+      } else {
+        columns[idx][field] = e.target.value;
+      }
+      generateSQL();
+    });
+
+    columnsBody.addEventListener("click", (e) => {
+      const removeIdx = e.target.dataset.remove;
+      if (removeIdx === undefined) return;
+      columns.splice(Number(removeIdx), 1);
+      renderColumns();
+    });
+
+    document.getElementById("addColumnBtn").addEventListener("click", () => {
+      columns.push({
+        name: `kolom_${columns.length + 1}`,
+        type: "text",
+        defaultValue: "",
+        primary: false,
+        nullable: true,
+        identity: false,
+        unique: false
+      });
+      renderColumns();
+    });
+
+    document.getElementById("generateSqlBtn").addEventListener("click", generateSQL);
+    document.getElementById("schemaName").addEventListener("input", generateSQL);
+    document.getElementById("tableName").addEventListener("input", generateSQL);
+    document.getElementById("tableDesc").addEventListener("input", generateSQL);
+
+    document.getElementById("copySqlBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(sqlOutput.textContent);
+        const btn = document.getElementById("copySqlBtn");
+        const oldText = btn.textContent;
+        btn.textContent = "Tersalin!";
+        setTimeout(() => {
+          btn.textContent = oldText;
+        }, 1500);
+      } catch {
+        alert("Silakan blok dan salin kode SQL secara manual.");
+      }
+    });
+
+    renderColumns();
+  </script>
 </body>
 </html>
