@@ -136,13 +136,13 @@
       tbodySiswa.innerHTML = data.map((row) => `
         <tr>
           <td>${row.nisn ?? ""}</td>
-          <td>${row["nama siswa"] ?? ""}</td>
-          <td>${row["jenis kelamin"] ?? ""}</td>
-          <td>${row["tempat lahir"] ?? ""}</td>
-          <td>${row["tgl lahir"] ?? ""}</td>
+          <td>${row["NAMA SISWA"] ?? ""}</td>
+          <td>${row["JENIS KELAMIN"] ?? ""}</td>
+          <td>${row["TEMPAT LAHIR"] ?? ""}</td>
+          <td>${row["TGL LAHIR"] ?? ""}</td>
           <td>${row.alamat ?? ""}</td>
           <td>${row.kelas ?? ""}</td>
-          <td>${row["tahun masuk"] ?? ""}</td>
+          <td>${row["TAHUN MASUK"] ?? ""}</td>
         </tr>
       `).join("");
     }
