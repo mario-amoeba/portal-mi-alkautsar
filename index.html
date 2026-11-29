@@ -3,500 +3,181 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Digital MI Al-Kautsar Banyuroto — Schema Builder</title>
+  <title>Portal Data Siswa - MI Al-Kautsar Banyuroto</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #0f1714;
-      --panel: #16211d;
-      --panel-2: #1c2a25;
-      --border: #2a3d36;
-      --text: #eef5f2;
-      --muted: #9ab0a7;
-      --accent: #3ecf8e;
-      --accent-hover: #34b87d;
-      --danger: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    header {
-      border-bottom: 1px solid var(--border);
-      background: var(--panel);
-      padding: 16px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      background: rgba(62, 207, 142, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(62, 207, 142, 0.35);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    main {
-      max-width: 1180px;
-      margin: 24px auto;
-      padding: 0 20px 48px;
-      display: grid;
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-    }
-
-    .table-meta {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    input[type="text"],
-    select,
-    textarea {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 0.9rem;
-    }
-
-    input[type="text"]:focus,
-    select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 780px;
-      font-size: 0.88rem;
-    }
-
-    th,
-    td {
-      border-bottom: 1px solid var(--border);
-      padding: 10px 8px;
-      text-align: center;
-      vertical-align: middle;
-    }
-
-    th {
-      background: var(--panel-2);
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    td.input-cell {
-      text-align: left;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      transition: 0.15s ease;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #082015;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--accent);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      padding: 7px 10px;
-    }
-
-    pre {
-      margin: 0;
-      background: #0a100e;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.86rem;
-      color: #d1fae5;
-    }
-
-    .sql-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 12px;
-    }
-
-    .sql-header h2 {
-      margin: 0;
-      font-size: 1rem;
-    }
-
-    .hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; padding: 24px; background: #f4f6f8; color: #1f2937; }
+    .container { max-width: 960px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    h1 { margin-top: 0; font-size: 22px; color: #065f46; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    textarea { min-height: 70px; resize: vertical; }
+    .full { grid-column: 1 / -1; }
+    button { background: #059669; color: #fff; border: none; padding: 11px 18px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #047857; }
+    #status { margin-top: 12px; font-size: 14px; font-weight: bold; }
+    .ok { color: #065f46; }
+    .err { color: #b91c1c; }
+    hr { margin: 24px 0; border: none; border-top: 1px solid #e5e7eb; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; white-space: nowrap; }
+    th { background: #ecfdf5; color: #065f46; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>Portal Digital MI Al-Kautsar Banyuroto</h1>
-      <p>Perancang Kolom Tabel &amp; Generator SQL untuk Basis Data Supabase</p>
+  <div class="container">
+    <h1>Input Data Siswa — MI Al-Kautsar Banyuroto</h1>
+
+    <form id="formSiswa">
+      <div class="grid">
+        <div>
+          <label for="nisn">NISN</label>
+          <input type="text" id="nisn" required />
+        </div>
+        <div>
+          <label for="nama_siswa">Nama Siswa</label>
+          <input type="text" id="nama_siswa" required />
+        </div>
+        <div>
+          <label for="jenis_kelamin">Jenis Kelamin</label>
+          <select id="jenis_kelamin" required>
+            <option value="">-- Pilih --</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+        <div>
+          <label for="tempat_lahir">Tempat Lahir</label>
+          <input type="text" id="tempat_lahir" required />
+        </div>
+        <div>
+          <label for="tgl_lahir">Tanggal Lahir</label>
+          <input type="date" id="tgl_lahir" required />
+        </div>
+        <div>
+          <label for="kelas">Kelas</label>
+          <input type="text" id="kelas" placeholder="Contoh: 1A" required />
+        </div>
+        <div>
+          <label for="tahun_masuk">Tahun Masuk</label>
+          <input type="text" id="tahun_masuk" placeholder="Contoh: 2026" required />
+        </div>
+        <div class="full">
+          <label for="alamat">Alamat</label>
+          <textarea id="alamat" required></textarea>
+        </div>
+      </div>
+
+      <button type="submit" id="btnSimpan">Simpan Data Siswa</button>
+      <div id="status"></div>
+    </form>
+
+    <hr />
+
+    <h2>Daftar Data Siswa Tersimpan</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>NISN</th>
+            <th>Nama Siswa</th>
+            <th>Jenis Kelamin</th>
+            <th>Tempat Lahir</th>
+            <th>Tgl Lahir</th>
+            <th>Alamat</th>
+            <th>Kelas</th>
+            <th>Tahun Masuk</th>
+          </tr>
+        </thead>
+        <tbody id="tbodySiswa">
+          <tr><td colspan="8">Memuat data...</td></tr>
+        </tbody>
+      </table>
     </div>
-    <span class="badge">Status: Tahap Awal Aktif</span>
-  </header>
-
-  <main>
-    <section class="card">
-      <div class="table-meta">
-        <div>
-          <label for="schemaName">Schema</label>
-          <input id="schemaName" type="text" value="public" />
-        </div>
-        <div>
-          <label for="tableName">Nama Tabel</label>
-          <input id="tableName" type="text" value="pengumuman_madrasah" />
-        </div>
-        <div>
-          <label for="tableDesc">Deskripsi (Catatan)</label>
-          <input id="tableDesc" type="text" placeholder="Contoh: Data pengumuman kegiatan sekolah" />
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="text-align:left; width: 22%;">Column Name</th>
-              <th style="text-align:left; width: 18%;">Type</th>
-              <th style="text-align:left; width: 20%;">Default Value</th>
-              <th style="width: 8%;">Primary</th>
-              <th style="width: 8%;">Nullable</th>
-              <th style="width: 8%;">Identity</th>
-              <th style="width: 8%;">Unique</th>
-              <th style="width: 8%;">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="columnsBody"></tbody>
-        </table>
-      </div>
-
-      <div class="actions">
-        <button type="button" class="btn-secondary" id="addColumnBtn">+ Add Column</button>
-        <button type="button" class="btn-primary" id="generateSqlBtn">Generate SQL</button>
-      </div>
-      <p class="hint">
-        Tips: Isi <em>Default Value</em> dengan ekspresi SQL bila perlu (misalnya <code>now()</code>, <code>gen_random_uuid()</code>, atau <code>true</code>).
-      </p>
-    </section>
-
-    <section class="card">
-      <div class="sql-header">
-        <h2>Pratinjau SQL Supabase</h2>
-        <button type="button" class="btn-secondary" id="copySqlBtn">Salin SQL</button>
-      </div>
-      <pre id="sqlOutput"></pre>
-    </section>
-  </main>
+  </div>
 
   <script>
-    const DATA_TYPES = [
-      "bigint",
-      "integer",
-      "text",
-      "varchar(255)",
-      "boolean",
-      "timestamptz",
-      "date",
-      "uuid",
-      "numeric",
-      "jsonb"
-    ];
+    // Ganti dua baris di bawah ini dengan URL dan Publishable/Anon Key proyek Supabase Anda
+    const SUPABASE_URL = "https://fohkzsjuhnvqyquotir.supabase.co";
+    const SUPABASE_KEY = "TEMPEL_PUBLISHABLE_KEY_ANDA_DI_SINI";
 
-    const initialColumns = [
-      {
-        name: "id",
-        type: "bigint",
-        defaultValue: "",
-        primary: true,
-        nullable: false,
-        identity: true,
-        unique: false
-      },
-      {
-        name: "created_at",
-        type: "timestamptz",
-        defaultValue: "now()",
-        primary: false,
-        nullable: false,
-        identity: false,
-        unique: false
-      },
-      {
-        name: "judul",
-        type: "text",
-        defaultValue: "",
-        primary: false,
-        nullable: false,
-        identity: false,
-        unique: false
-      }
-    ];
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const TABEL_SISWA = "data siswa";
 
-    let columns = structuredClone(initialColumns);
+    const formSiswa = document.getElementById("formSiswa");
+    const statusEl = document.getElementById("status");
+    const tbodySiswa = document.getElementById("tbodySiswa");
+    const btnSimpan = document.getElementById("btnSimpan");
 
-    const columnsBody = document.getElementById("columnsBody");
-    const sqlOutput = document.getElementById("sqlOutput");
-
-    function renderColumns() {
-      columnsBody.innerHTML = "";
-
-      columns.forEach((col, idx) => {
-        const tr = document.createElement("tr");
-
-        const typeOptions = DATA_TYPES.map(
-          (t) => `<option value="${t}" ${col.type === t ? "selected" : ""}>${t}</option>`
-        ).join("");
-
-        tr.innerHTML = `
-          <td class="input-cell">
-            <input type="text" data-field="name" data-idx="${idx}" value="${escapeAttr(col.name)}" placeholder="nama_kolom" />
-          </td>
-          <td class="input-cell">
-            <select data-field="type" data-idx="${idx}">${typeOptions}</select>
-          </td>
-          <td class="input-cell">
-            <input type="text" data-field="defaultValue" data-idx="${idx}" value="${escapeAttr(col.defaultValue)}" placeholder="NULL / now()" />
-          </td>
-          <td><input type="checkbox" data-field="primary" data-idx="${idx}" ${col.primary ? "checked" : ""} /></td>
-          <td><input type="checkbox" data-field="nullable" data-idx="${idx}" ${col.nullable ? "checked" : ""} /></td>
-          <td><input type="checkbox" data-field="identity" data-idx="${idx}" ${col.identity ? "checked" : ""} /></td>
-          <td><input type="checkbox" data-field="unique" data-idx="${idx}" ${col.unique ? "checked" : ""} /></td>
-          <td>
-            <button type="button" class="btn-danger" data-remove="${idx}" title="Hapus kolom">✕</button>
-          </td>
-        `;
-
-        columnsBody.appendChild(tr);
-      });
-
-      generateSQL();
+    function setStatus(pesan, isError = false) {
+      statusEl.textContent = pesan;
+      statusEl.className = isError ? "err" : "ok";
     }
 
-    function escapeAttr(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;");
+    async function muatDataSiswa() {
+      const { data, error } = await db
+        .from(TABEL_SISWA)
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error) {
+        tbodySiswa.innerHTML = `<tr><td colspan="8">Gagal memuat data: ${error.message}</td></tr>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbodySiswa.innerHTML = `<tr><td colspan="8">Belum ada data siswa.</td></tr>`;
+        return;
+      }
+
+      tbodySiswa.innerHTML = data.map((row) => `
+        <tr>
+          <td>${row.nisn ?? ""}</td>
+          <td>${row["nama siswa"] ?? ""}</td>
+          <td>${row["jenis kelamin"] ?? ""}</td>
+          <td>${row["tempat lahir"] ?? ""}</td>
+          <td>${row["tgl lahir"] ?? ""}</td>
+          <td>${row.alamat ?? ""}</td>
+          <td>${row.kelas ?? ""}</td>
+          <td>${row["tahun masuk"] ?? ""}</td>
+        </tr>
+      `).join("");
     }
 
-    function sanitizeIdentifier(value, fallback) {
-      const cleaned = (value || "")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9_]/g, "_")
-        .replace(/^_+|_+$/g, "");
-      return cleaned || fallback;
-    }
+    formSiswa.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btnSimpan.disabled = true;
+      setStatus("Menyimpan data...");
 
-    function generateSQL() {
-      const schema = sanitizeIdentifier(document.getElementById("schemaName").value, "public");
-      const table = sanitizeIdentifier(document.getElementById("tableName").value, "tabel_baru");
-      const desc = document.getElementById("tableDesc").value.trim();
+      const payload = {
+        nisn: document.getElementById("nisn").value.trim(),
+        "nama siswa": document.getElementById("nama_siswa").value.trim(),
+        "jenis kelamin": document.getElementById("jenis_kelamin").value,
+        "tempat lahir": document.getElementById("tempat_lahir").value.trim(),
+        "tgl lahir": document.getElementById("tgl_lahir").value,
+        alamat: document.getElementById("alamat").value.trim(),
+        kelas: document.getElementById("kelas").value.trim(),
+        "tahun masuk": document.getElementById("tahun_masuk").value.trim()
+      };
 
-      const primaryCols = [];
-      const lines = columns.map((col, i) => {
-        const colName = sanitizeIdentifier(col.name, `kolom_${i + 1}`);
-        const parts = [`  ${colName} ${col.type}`];
+      const { error } = await db.from(TABEL_SISWA).insert([payload]);
 
-        if (col.identity) {
-          parts.push("generated by default as identity");
-        }
+      btnSimpan.disabled = false;
 
-        if (col.defaultValue && col.defaultValue.trim() !== "") {
-          parts.push(`default ${col.defaultValue.trim()}`);
-        }
-
-        if (!col.nullable && !col.primary) {
-          parts.push("not null");
-        } else if (col.primary) {
-          parts.push("not null");
-        }
-
-        if (col.unique && !col.primary) {
-          parts.push("unique");
-        }
-
-        if (col.primary) {
-          primaryCols.push(colName);
-        }
-
-        return parts.join(" ");
-      });
-
-      if (primaryCols.length > 0) {
-        lines.push(`  primary key (${primaryCols.join(", ")})`);
+      if (error) {
+        setStatus("Gagal menyimpan: " + error.message, true);
+        return;
       }
 
-      let sql = `create table ${schema}.${table} (\n${lines.join(",\n")}\n);`;
-
-      if (desc) {
-        const safeDesc = desc.replace(/'/g, "''");
-        sql += `\n\ncomment on table ${schema}.${table} is '${safeDesc}';`;
-      }
-
-      sqlOutput.textContent = sql;
-    }
-
-    columnsBody.addEventListener("input", (e) => {
-      const idx = e.target.dataset.idx;
-      const field = e.target.dataset.field;
-      if (idx === undefined || !field) return;
-
-      if (e.target.type === "checkbox") {
-        columns[idx][field] = e.target.checked;
-      } else {
-        columns[idx][field] = e.target.value;
-      }
-      generateSQL();
+      formSiswa.reset();
+      setStatus("Data siswa berhasil disimpan!");
+      muatDataSiswa();
     });
 
-    columnsBody.addEventListener("change", (e) => {
-      const idx = e.target.dataset.idx;
-      const field = e.target.dataset.field;
-      if (idx === undefined || !field) return;
-
-      if (e.target.type === "checkbox") {
-        columns[idx][field] = e.target.checked;
-      } else {
-        columns[idx][field] = e.target.value;
-      }
-      generateSQL();
-    });
-
-    columnsBody.addEventListener("click", (e) => {
-      const removeIdx = e.target.dataset.remove;
-      if (removeIdx === undefined) return;
-      columns.splice(Number(removeIdx), 1);
-      renderColumns();
-    });
-
-    document.getElementById("addColumnBtn").addEventListener("click", () => {
-      columns.push({
-        name: `kolom_${columns.length + 1}`,
-        type: "text",
-        defaultValue: "",
-        primary: false,
-        nullable: true,
-        identity: false,
-        unique: false
-      });
-      renderColumns();
-    });
-
-    document.getElementById("generateSqlBtn").addEventListener("click", generateSQL);
-    document.getElementById("schemaName").addEventListener("input", generateSQL);
-    document.getElementById("tableName").addEventListener("input", generateSQL);
-    document.getElementById("tableDesc").addEventListener("input", generateSQL);
-
-    document.getElementById("copySqlBtn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(sqlOutput.textContent);
-        const btn = document.getElementById("copySqlBtn");
-        const oldText = btn.textContent;
-        btn.textContent = "Tersalin!";
-        setTimeout(() => {
-          btn.textContent = oldText;
-        }, 1500);
-      } catch {
-        alert("Silakan blok dan salin kode SQL secara manual.");
-      }
-    });
-
-    renderColumns();
+    muatDataSiswa();
   </script>
 </body>
 </html>
