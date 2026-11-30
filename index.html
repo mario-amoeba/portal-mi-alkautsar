@@ -10,7 +10,7 @@
     header { background: #15803d; color: white; padding: 18px; text-align: center; }
     header h1 { margin: 0; font-size: 1.4rem; }
     header p { margin: 4px 0 0; font-size: 0.9rem; }
-    .container { max-width: 1000px; margin: 20px auto; padding: 0 14px; }
+    .container { max-width: 1050px; margin: 20px auto; padding: 0 14px; }
     .card { background: white; border-radius: 10px; padding: 18px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .form-group { display: flex; flex-direction: column; }
@@ -19,8 +19,11 @@
     input, select, textarea { padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
     input[readonly] { background: #f1f5f9; color: #334155; font-weight: bold; }
     .btn { margin-top: 14px; background: #15803d; color: white; border: none; padding: 11px 18px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-    .btn-keluar { background: #475569; margin-left: 8px; }
-    .topbar-user { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #ecfdf5; border: 1px solid #bbf7d0; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; }
+    .btn-keluar { background: #475569; margin-top: 0; }
+    .topbar-user { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #ecfdf5; border: 1px solid #bbf7d0; padding: 12px 16px; border-radius: 8px; margin-bottom: 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn { background: white; color: #15803d; border: 1px solid #15803d; padding: 9px 14px; border-radius: 7px; font-weight: bold; cursor: pointer; }
+    .tab-btn.active { background: #15803d; color: white; }
     .status { margin-top: 10px; font-weight: bold; }
     .error { color: #dc2626; }
     .success { color: #15803d; }
@@ -38,7 +41,7 @@
   </header>
 
   <div class="container">
-    <!-- PANEL MASUK WALI KELAS / ADMIN -->
+    <!-- PANEL LOGIN -->
     <div class="card" id="panelLogin">
       <h2>Masuk Portal Data Siswa</h2>
       <p style="margin-top:0; font-size:0.9rem; color:#475569;">Masukkan email/akun yang terdaftar aktif di tabel <strong>data_user</strong>.</p>
@@ -52,82 +55,156 @@
       </form>
     </div>
 
-    <!-- PANEL UTAMA SETELAH MASUK -->
+    <!-- PANEL UTAMA -->
     <div id="panelUtama" class="hidden">
       <div class="topbar-user">
         <div>
           <strong id="infoNama">-</strong> (<span id="infoRole">-</span>) — Kelas: <strong id="infoKelas">-</strong>
         </div>
-        <button type="button" class="btn btn-keluar" style="margin-top:0;" id="btnKeluar">Keluar</button>
+        <button type="button" class="btn btn-keluar" id="btnKeluar">Keluar</button>
       </div>
 
-      <div class="card" id="cardInputSiswa">
-        <h2>Input Data Siswa Baru</h2>
-        <form id="formSiswa">
-          <div class="grid">
-            <div class="form-group">
-              <label>NISN</label>
-              <input type="text" id="nisn" placeholder="Contoh: 0123456789" />
+      <!-- MENU TAB -->
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="siswa">Data Siswa</button>
+        <button type="button" class="tab-btn" data-tab="presensi">Presensi Siswa</button>
+      </div>
+
+      <!-- TAB 1: DATA SISWA -->
+      <div id="tab-siswa">
+        <div class="card" id="cardInputSiswa">
+          <h2>Input Data Siswa Baru</h2>
+          <form id="formSiswa">
+            <div class="grid">
+              <div class="form-group">
+                <label>NISN</label>
+                <input type="text" id="nisn" placeholder="Contoh: 0123456789" />
+              </div>
+              <div class="form-group">
+                <label>Nama Siswa *</label>
+                <input type="text" id="namaSiswa" required placeholder="Nama lengkap siswa" />
+              </div>
+              <div class="form-group">
+                <label>Jenis Kelamin *</label>
+                <select id="jenisKelamin" required>
+                  <option value="">-- Pilih --</option>
+                  <option value="laki-laki">Laki-laki</option>
+                  <option value="perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Tempat Lahir *</label>
+                <input type="text" id="tempatLahir" required placeholder="Contoh: Magelang" />
+              </div>
+              <div class="form-group">
+                <label>Tanggal Lahir *</label>
+                <input type="date" id="tanggalLahir" required />
+              </div>
+              <div class="form-group">
+                <label>Kelas *</label>
+                <input type="text" id="kelas" required placeholder="Contoh: 1A" />
+              </div>
+              <div class="form-group">
+                <label>Tahun Masuk *</label>
+                <input type="text" id="tahunMasuk" required placeholder="Contoh: 2026" />
+              </div>
+              <div class="form-group full">
+                <label>Alamat *</label>
+                <textarea id="alamat" rows="2" required placeholder="Alamat lengkap siswa"></textarea>
+              </div>
             </div>
-            <div class="form-group">
-              <label>Nama Siswa *</label>
-              <input type="text" id="namaSiswa" required placeholder="Nama lengkap siswa" />
-            </div>
-            <div class="form-group">
-              <label>Jenis Kelamin *</label>
-              <select id="jenisKelamin" required>
-                <option value="">-- Pilih --</option>
-                <option value="laki-laki">Laki-laki</option>
-                <option value="perempuan">Perempuan</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Tempat Lahir *</label>
-              <input type="text" id="tempatLahir" required placeholder="Contoh: Magelang" />
-            </div>
-            <div class="form-group">
-              <label>Tanggal Lahir *</label>
-              <input type="date" id="tanggalLahir" required />
-            </div>
-            <div class="form-group">
-              <label>Kelas *</label>
-              <input type="text" id="kelas" required placeholder="Contoh: 1A" />
-            </div>
-            <div class="form-group">
-              <label>Tahun Masuk *</label>
-              <input type="text" id="tahunMasuk" required placeholder="Contoh: 2026" />
-            </div>
-            <div class="form-group full">
-              <label>Alamat *</label>
-              <textarea id="alamat" rows="2" required placeholder="Alamat lengkap siswa"></textarea>
-            </div>
+            <button type="submit" class="btn" id="btnSimpanSiswa">Simpan Data Siswa</button>
+            <div id="statusSiswa" class="status"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 id="judulTabelSiswa">Daftar Data Siswa Tersimpan</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>NISN</th>
+                  <th>Nama Siswa</th>
+                  <th>Jenis Kelamin</th>
+                  <th>Tempat Lahir</th>
+                  <th>Tanggal Lahir</th>
+                  <th>Alamat</th>
+                  <th>Kelas</th>
+                  <th>Tahun Masuk</th>
+                </tr>
+              </thead>
+              <tbody id="tabelSiswaBody">
+                <tr><td colspan="9">Memuat data...</td></tr>
+              </tbody>
+            </table>
           </div>
-          <button type="submit" class="btn" id="btnSimpan">Simpan Data Siswa</button>
-          <div id="statusPesan" class="status"></div>
-        </form>
+        </div>
       </div>
 
-      <div class="card">
-        <h2 id="judulTabel">Daftar Data Siswa Tersimpan</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>NISN</th>
-                <th>Nama Siswa</th>
-                <th>Jenis Kelamin</th>
-                <th>Tempat Lahir</th>
-                <th>Tanggal Lahir</th>
-                <th>Alamat</th>
-                <th>Kelas</th>
-                <th>Tahun Masuk</th>
-              </tr>
-            </thead>
-            <tbody id="tabelBody">
-              <tr><td colspan="9">Memuat data...</td></tr>
-            </tbody>
-          </table>
+      <!-- TAB 2: PRESENSI SISWA -->
+      <div id="tab-presensi" class="hidden">
+        <div class="card" id="cardInputPresensi">
+          <h2>Input Presensi Siswa</h2>
+          <form id="formPresensi">
+            <div class="grid">
+              <div class="form-group">
+                <label>Tanggal *</label>
+                <input type="date" id="presensiTanggal" required />
+              </div>
+              <div class="form-group">
+                <label>Kelas *</label>
+                <input type="text" id="presensiKelas" required readonly />
+              </div>
+              <div class="form-group">
+                <label>NISN</label>
+                <input type="text" id="presensiNisn" placeholder="Opsional" />
+              </div>
+              <div class="form-group">
+                <label>Nama Siswa *</label>
+                <input type="text" id="presensiNama" required placeholder="Nama siswa" />
+              </div>
+              <div class="form-group">
+                <label>Status Kehadiran *</label>
+                <select id="presensiStatus" required>
+                  <option value="">-- Pilih --</option>
+                  <option value="Hadir">Hadir</option>
+                  <option value="Sakit">Sakit</option>
+                  <option value="Izin">Izin</option>
+                  <option value="Alpha">Alpha</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Keterangan</label>
+                <input type="text" id="presensiKeterangan" placeholder="Contoh: Demam / surat izin" />
+              </div>
+            </div>
+            <button type="submit" class="btn" id="btnSimpanPresensi">Simpan Presensi</button>
+            <div id="statusPresensi" class="status"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 id="judulTabelPresensi">Rekap Presensi Siswa</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Tanggal</th>
+                  <th>Kelas</th>
+                  <th>NISN</th>
+                  <th>Nama Siswa</th>
+                  <th>Status</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="tabelPresensiBody">
+                <tr><td colspan="7">Memuat data presensi...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -136,8 +213,10 @@
   <script>
     const SUPABASE_URL = 'https://fohkzsjuhnvqyqouotir.supabase.co';
     const API_KEY = 'sb_publishable_YRTelJORlmkM9SV05s6BRg_WTqY_zTs';
+
     const ENDPOINT_SISWA = `${SUPABASE_URL}/rest/v1/data%20siswa`;
     const ENDPOINT_USER = `${SUPABASE_URL}/rest/v1/data_user`;
+    const ENDPOINT_PRESENSI = `${SUPABASE_URL}/rest/v1/presensi`;
 
     const headers = {
       'apikey': API_KEY,
@@ -147,6 +226,7 @@
     };
 
     let userAktif = null;
+    let tabAktif = 'siswa';
 
     const panelLogin = document.getElementById('panelLogin');
     const panelUtama = document.getElementById('panelUtama');
@@ -158,23 +238,58 @@
     const infoNama = document.getElementById('infoNama');
     const infoRole = document.getElementById('infoRole');
     const infoKelas = document.getElementById('infoKelas');
-    const cardInputSiswa = document.getElementById('cardInputSiswa');
-    const judulTabel = document.getElementById('judulTabel');
 
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabSiswa = document.getElementById('tab-siswa');
+    const tabPresensi = document.getElementById('tab-presensi');
+
+    const cardInputSiswa = document.getElementById('cardInputSiswa');
+    const judulTabelSiswa = document.getElementById('judulTabelSiswa');
     const formSiswa = document.getElementById('formSiswa');
     const inputKelas = document.getElementById('kelas');
-    const btnSimpan = document.getElementById('btnSimpan');
-    const statusPesan = document.getElementById('statusPesan');
-    const tabelBody = document.getElementById('tabelBody');
+    const btnSimpanSiswa = document.getElementById('btnSimpanSiswa');
+    const statusSiswa = document.getElementById('statusSiswa');
+    const tabelSiswaBody = document.getElementById('tabelSiswaBody');
+
+    const cardInputPresensi = document.getElementById('cardInputPresensi');
+    const judulTabelPresensi = document.getElementById('judulTabelPresensi');
+    const formPresensi = document.getElementById('formPresensi');
+    const presensiTanggal = document.getElementById('presensiTanggal');
+    const presensiKelas = document.getElementById('presensiKelas');
+    const btnSimpanPresensi = document.getElementById('btnSimpanPresensi');
+    const statusPresensi = document.getElementById('statusPresensi');
+    const tabelPresensiBody = document.getElementById('tabelPresensiBody');
+
+    function setTanggalHariIni() {
+      const today = new Date().toISOString().split('T')[0];
+      if (!presensiTanggal.value) presensiTanggal.value = today;
+    }
 
     function isAksesGlobal(role) {
       return role === 'admin' || role === 'kepala_madrasah' || role === 'kepala madrasah';
     }
 
+    function pilihTab(namaTab) {
+      tabAktif = namaTab;
+      tabButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === namaTab);
+      });
+      tabSiswa.classList.toggle('hidden', namaTab !== 'siswa');
+      tabPresensi.classList.toggle('hidden', namaTab !== 'presensi');
+
+      if (namaTab === 'siswa') muatDataSiswa();
+      if (namaTab === 'presensi') muatPresensi();
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => pilihTab(btn.dataset.tab));
+    });
+
     function terapkanSesi(user) {
       userAktif = user;
       panelLogin.classList.add('hidden');
       panelUtama.classList.remove('hidden');
+      setTanggalHariIni();
 
       const role = (user.role || '').toLowerCase().trim();
       const kelasWali = (user.kelas || '').trim();
@@ -184,19 +299,31 @@
 
       if (isAksesGlobal(role) || !kelasWali) {
         infoKelas.textContent = 'Semua Kelas';
-        judulTabel.textContent = 'Daftar Data Siswa Tersimpan (Semua Kelas)';
+        judulTabelSiswa.textContent = 'Daftar Data Siswa Tersimpan (Semua Kelas)';
+        judulTabelPresensi.textContent = 'Rekap Presensi Siswa (Semua Kelas)';
+
         cardInputSiswa.classList.add('hidden');
+        cardInputPresensi.classList.add('hidden');
+
         inputKelas.value = '';
         inputKelas.readOnly = false;
+        presensiKelas.value = '';
+        presensiKelas.readOnly = false;
       } else {
         infoKelas.textContent = kelasWali;
-        judulTabel.textContent = `Daftar Data Siswa Tersimpan (Kelas ${kelasWali})`;
+        judulTabelSiswa.textContent = `Daftar Data Siswa Tersimpan (Kelas ${kelasWali})`;
+        judulTabelPresensi.textContent = `Rekap Presensi Siswa (Kelas ${kelasWali})`;
+
         cardInputSiswa.classList.remove('hidden');
+        cardInputPresensi.classList.remove('hidden');
+
         inputKelas.value = kelasWali;
         inputKelas.readOnly = true;
+        presensiKelas.value = kelasWali;
+        presensiKelas.readOnly = true;
       }
 
-      muatData();
+      pilihTab('siswa');
     }
 
     formLogin.addEventListener('submit', async (e) => {
@@ -238,15 +365,16 @@
       userAktif = null;
       formLogin.reset();
       formSiswa.reset();
-      statusPesan.textContent = '';
-      cardInputSiswa.classList.remove('hidden');
+      formPresensi.reset();
+      statusSiswa.textContent = '';
+      statusPresensi.textContent = '';
       panelUtama.classList.add('hidden');
       panelLogin.classList.remove('hidden');
     });
 
-    async function muatData() {
+    async function muatDataSiswa() {
       if (!userAktif) return;
-      tabelBody.innerHTML = '<tr><td colspan="9">Memuat data...</td></tr>';
+      tabelSiswaBody.innerHTML = '<tr><td colspan="9">Memuat data...</td></tr>';
 
       const role = (userAktif.role || '').toLowerCase().trim();
       const kelasWali = (userAktif.kelas || '').trim();
@@ -260,15 +388,15 @@
         const res = await fetch(url, { headers });
         const text = await res.text();
         if (!res.ok) {
-          tabelBody.innerHTML = `<tr><td colspan="9" class="error">Error muat data (${res.status}): ${text}</td></tr>`;
+          tabelSiswaBody.innerHTML = `<tr><td colspan="9" class="error">Error muat data (${res.status}): ${text}</td></tr>`;
           return;
         }
         const data = JSON.parse(text);
         if (!data.length) {
-          tabelBody.innerHTML = '<tr><td colspan="9">Belum ada data siswa untuk kelas ini.</td></tr>';
+          tabelSiswaBody.innerHTML = '<tr><td colspan="9">Belum ada data siswa untuk kelas ini.</td></tr>';
           return;
         }
-        tabelBody.innerHTML = data.map((row, i) => `
+        tabelSiswaBody.innerHTML = data.map((row, i) => `
           <tr>
             <td>${i + 1}</td>
             <td>${row.nisn || '-'}</td>
@@ -282,7 +410,7 @@
           </tr>
         `).join('');
       } catch (err) {
-        tabelBody.innerHTML = `<tr><td colspan="9" class="error">Gagal koneksi: ${err.message}</td></tr>`;
+        tabelSiswaBody.innerHTML = `<tr><td colspan="9" class="error">Gagal koneksi: ${err.message}</td></tr>`;
       }
     }
 
@@ -294,10 +422,10 @@
       const kelasWali = (userAktif.kelas || '').trim();
       const kelasFinal = (!isAksesGlobal(role) && kelasWali) ? kelasWali : inputKelas.value.trim();
 
-      btnSimpan.disabled = true;
-      btnSimpan.textContent = 'Menyimpan...';
-      statusPesan.textContent = '';
-      statusPesan.className = 'status';
+      btnSimpanSiswa.disabled = true;
+      btnSimpanSiswa.textContent = 'Menyimpan...';
+      statusSiswa.textContent = '';
+      statusSiswa.className = 'status';
 
       const payload = {
         nisn: document.getElementById('nisn').value.trim() || null,
@@ -317,27 +445,122 @@
           body: JSON.stringify(payload)
         });
         const text = await res.text();
-        btnSimpan.disabled = false;
-        btnSimpan.textContent = 'Simpan Data Siswa';
+        btnSimpanSiswa.disabled = false;
+        btnSimpanSiswa.textContent = 'Simpan Data Siswa';
 
         if (!res.ok) {
-          statusPesan.textContent = `Gagal (${res.status}): ${text}`;
-          statusPesan.className = 'status error';
+          statusSiswa.textContent = `Gagal (${res.status}): ${text}`;
+          statusSiswa.className = 'status error';
           return;
         }
 
-        statusPesan.textContent = 'Berhasil! Data siswa tersimpan.';
-        statusPesan.className = 'status success';
+        statusSiswa.textContent = 'Berhasil! Data siswa tersimpan.';
+        statusSiswa.className = 'status success';
         formSiswa.reset();
         if (!isAksesGlobal(role) && kelasWali) {
           inputKelas.value = kelasWali;
         }
-        muatData();
+        muatDataSiswa();
       } catch (err) {
-        btnSimpan.disabled = false;
-        btnSimpan.textContent = 'Simpan Data Siswa';
-        statusPesan.textContent = `Gagal jaringan: ${err.message}`;
-        statusPesan.className = 'status error';
+        btnSimpanSiswa.disabled = false;
+        btnSimpanSiswa.textContent = 'Simpan Data Siswa';
+        statusSiswa.textContent = `Gagal jaringan: ${err.message}`;
+        statusSiswa.className = 'status error';
+      }
+    });
+
+    async function muatPresensi() {
+      if (!userAktif) return;
+      tabelPresensiBody.innerHTML = '<tr><td colspan="7">Memuat data presensi...</td></tr>';
+
+      const role = (userAktif.role || '').toLowerCase().trim();
+      const kelasWali = (userAktif.kelas || '').trim();
+
+      let url = `${ENDPOINT_PRESENSI}?select=*&order=id.desc`;
+      if (!isAksesGlobal(role) && kelasWali) {
+        url += `&kelas=eq.${encodeURIComponent(kelasWali)}`;
+      }
+
+      try {
+        const res = await fetch(url, { headers });
+        const text = await res.text();
+        if (!res.ok) {
+          tabelPresensiBody.innerHTML = `<tr><td colspan="7" class="error">Error muat presensi (${res.status}): ${text}</td></tr>`;
+          return;
+        }
+        const data = JSON.parse(text);
+        if (!data.length) {
+          tabelPresensiBody.innerHTML = '<tr><td colspan="7">Belum ada data presensi untuk kelas ini.</td></tr>';
+          return;
+        }
+        tabelPresensiBody.innerHTML = data.map((row, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${row.tanggal || '-'}</td>
+            <td>${row.kelas || '-'}</td>
+            <td>${row.nisn || '-'}</td>
+            <td>${row.nama_siswa || '-'}</td>
+            <td>${row.status_hadir || '-'}</td>
+            <td>${row.keterangan || '-'}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tabelPresensiBody.innerHTML = `<tr><td colspan="7" class="error">Gagal koneksi: ${err.message}</td></tr>`;
+      }
+    }
+
+    formPresensi.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!userAktif) return;
+
+      const role = (userAktif.role || '').toLowerCase().trim();
+      const kelasWali = (userAktif.kelas || '').trim();
+      const kelasFinal = (!isAksesGlobal(role) && kelasWali) ? kelasWali : presensiKelas.value.trim();
+
+      btnSimpanPresensi.disabled = true;
+      btnSimpanPresensi.textContent = 'Menyimpan...';
+      statusPresensi.textContent = '';
+      statusPresensi.className = 'status';
+
+      const payload = {
+        tanggal: presensiTanggal.value,
+        kelas: kelasFinal,
+        nisn: document.getElementById('presensiNisn').value.trim() || null,
+        nama_siswa: document.getElementById('presensiNama').value.trim(),
+        status_hadir: document.getElementById('presensiStatus').value,
+        keterangan: document.getElementById('presensiKeterangan').value.trim() || null,
+        diinput_oleh: userAktif.email
+      };
+
+      try {
+        const res = await fetch(ENDPOINT_PRESENSI, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        btnSimpanPresensi.disabled = false;
+        btnSimpanPresensi.textContent = 'Simpan Presensi';
+
+        if (!res.ok) {
+          statusPresensi.textContent = `Gagal (${res.status}): ${text}`;
+          statusPresensi.className = 'status error';
+          return;
+        }
+
+        statusPresensi.textContent = 'Berhasil! Presensi siswa tersimpan.';
+        statusPresensi.className = 'status success';
+        formPresensi.reset();
+        setTanggalHariIni();
+        if (!isAksesGlobal(role) && kelasWali) {
+          presensiKelas.value = kelasWali;
+        }
+        muatPresensi();
+      } catch (err) {
+        btnSimpanPresensi.disabled = false;
+        btnSimpanPresensi.textContent = 'Simpan Presensi';
+        statusPresensi.textContent = `Gagal jaringan: ${err.message}`;
+        statusPresensi.className = 'status error';
       }
     });
   </script>
