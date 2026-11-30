@@ -24,6 +24,16 @@
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .tab-btn { background: white; color: #15803d; border: 1px solid #15803d; padding: 9px 14px; border-radius: 7px; font-weight: bold; cursor: pointer; }
     .tab-btn.active { background: #15803d; color: white; }
+    .rekap-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .rekap-item { padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; }
+    .rekap-item strong { display: block; font-size: 1.25rem; margin-top: 2px; }
+    .rekap-hadir { background: #ecfdf5; border-color: #bbf7d0; color: #166534; }
+    .rekap-sakit { background: #fef9c3; border-color: #fde047; color: #854d0e; }
+    .rekap-izin { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .rekap-alpha { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 14px; }
+    .badge-hadir { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-weight: bold; font-size: 0.8rem; }
+    .badge-tidak { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-weight: bold; font-size: 0.8rem; }
     .konsekuensi-panel { margin-bottom: 12px; padding: 12px 14px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; font-size: 0.9rem; color: #78350f; }
     .konsekuensi-panel ul { margin: 6px 0 0; padding-left: 18px; }
     .konsekuensi-panel li { margin-bottom: 3px; }
@@ -153,10 +163,13 @@
         </div>
       </div>
 
-      <!-- TAB 2: PRESENSI SISWA -->
+      <!-- TAB 2: PRESENSI SISWA (INPUT YANG TIDAK MASUK SAJA) -->
       <div id="tab-presensi" class="hidden">
         <div class="card" id="cardInputPresensi">
-          <h2>Input Presensi Siswa</h2>
+          <h2>Catat Siswa Yang Tidak Masuk</h2>
+          <p style="margin-top:0; font-size:0.9rem; color:#475569;">
+            Cukup tulis/pilih siswa yang <strong>tidak masuk</strong> (Sakit, Izin, atau Alpha). Siswa lain di daftar kelas otomatis terbaca <strong>Masuk / Hadir</strong>.
+          </p>
           <form id="formPresensi">
             <div class="grid">
               <div class="form-group">
@@ -168,18 +181,19 @@
                 <input type="text" id="presensiKelas" required readonly />
               </div>
               <div class="form-group">
-                <label>NISN</label>
-                <input type="text" id="presensiNisn" placeholder="Opsional" />
+                <label>Pilih dari Daftar Siswa Kelas (Opsional)</label>
+                <select id="pilihSiswaAbsen">
+                  <option value="">-- Pilih nama siswa atau ketik di sebelah --</option>
+                </select>
               </div>
               <div class="form-group">
-                <label>Nama Siswa *</label>
-                <input type="text" id="presensiNama" required placeholder="Nama siswa" />
+                <label>Nama Siswa Tidak Masuk *</label>
+                <input type="text" id="presensiNama" required placeholder="Ketik nama siswa yang tidak masuk" />
               </div>
               <div class="form-group">
-                <label>Status Kehadiran *</label>
+                <label>Alasan Tidak Masuk *</label>
                 <select id="presensiStatus" required>
                   <option value="">-- Pilih --</option>
-                  <option value="Hadir">Hadir</option>
                   <option value="Sakit">Sakit</option>
                   <option value="Izin">Izin</option>
                   <option value="Alpha">Alpha</option>
@@ -187,16 +201,49 @@
               </div>
               <div class="form-group">
                 <label>Keterangan</label>
-                <input type="text" id="presensiKeterangan" placeholder="Contoh: Demam / surat izin" />
+                <input type="text" id="presensiKeterangan" placeholder="Contoh: Demam / izin keluarga" />
               </div>
             </div>
-            <button type="submit" class="btn" id="btnSimpanPresensi">Simpan Presensi</button>
+            <button type="submit" class="btn" id="btnSimpanPresensi">Simpan Ketidakhadiran</button>
             <div id="statusPresensi" class="status"></div>
           </form>
         </div>
 
         <div class="card">
-          <h2 id="judulTabelPresensi">Rekap Presensi Siswa</h2>
+          <h2 id="judulTabelPresensi">Rekap Kehadiran Siswa (Masuk & Tidak Masuk)</h2>
+
+          <div class="filter-bar">
+            <div class="form-group">
+              <label>Tanggal Rekap</label>
+              <input type="date" id="filterTanggalPresensi" />
+            </div>
+            <div class="form-group" id="filterKelasPresensiWrap">
+              <label>Filter Kelas</label>
+              <select id="filterKelasPresensi">
+                <option value="ALL">Semua Kelas</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rekap-cards">
+            <div class="rekap-item rekap-hadir">
+              <span>Masuk (Hadir)</span>
+              <strong id="countHadir">0</strong>
+            </div>
+            <div class="rekap-item rekap-sakit">
+              <span>Sakit</span>
+              <strong id="countSakit">0</strong>
+            </div>
+            <div class="rekap-item rekap-izin">
+              <span>Izin</span>
+              <strong id="countIzin">0</strong>
+            </div>
+            <div class="rekap-item rekap-alpha">
+              <span>Alpha</span>
+              <strong id="countAlpha">0</strong>
+            </div>
+          </div>
+
           <div class="table-wrap">
             <table>
               <thead>
@@ -206,12 +253,12 @@
                   <th>Kelas</th>
                   <th>NISN</th>
                   <th>Nama Siswa</th>
-                  <th>Status</th>
+                  <th>Status Kehadiran</th>
                   <th>Keterangan</th>
                 </tr>
               </thead>
               <tbody id="tabelPresensiBody">
-                <tr><td colspan="7">Memuat data presensi...</td></tr>
+                <tr><td colspan="7">Memuat rekap presensi...</td></tr>
               </tbody>
             </table>
           </div>
@@ -402,6 +449,7 @@
 
     let userAktif = null;
     let tabAktif = 'siswa';
+    let daftarSiswaCache = [];
 
     const panelLogin = document.getElementById('panelLogin');
     const panelUtama = document.getElementById('panelUtama');
@@ -433,9 +481,18 @@
     const formPresensi = document.getElementById('formPresensi');
     const presensiTanggal = document.getElementById('presensiTanggal');
     const presensiKelas = document.getElementById('presensiKelas');
+    const pilihSiswaAbsen = document.getElementById('pilihSiswaAbsen');
+    const presensiNama = document.getElementById('presensiNama');
     const btnSimpanPresensi = document.getElementById('btnSimpanPresensi');
     const statusPresensi = document.getElementById('statusPresensi');
     const tabelPresensiBody = document.getElementById('tabelPresensiBody');
+    const filterTanggalPresensi = document.getElementById('filterTanggalPresensi');
+    const filterKelasPresensiWrap = document.getElementById('filterKelasPresensiWrap');
+    const filterKelasPresensi = document.getElementById('filterKelasPresensi');
+    const countHadir = document.getElementById('countHadir');
+    const countSakit = document.getElementById('countSakit');
+    const countIzin = document.getElementById('countIzin');
+    const countAlpha = document.getElementById('countAlpha');
 
     const cardInputPrestasi = document.getElementById('cardInputPrestasi');
     const judulTabelPrestasi = document.getElementById('judulTabelPrestasi');
@@ -456,9 +513,14 @@
     const tabelPelanggaranBody = document.getElementById('tabelPelanggaranBody');
     const totalPoinBox = document.getElementById('totalPoinBox');
 
+    function getHariIni() {
+      return new Date().toISOString().split('T')[0];
+    }
+
     function setTanggalDefault() {
-      const today = new Date().toISOString().split('T')[0];
+      const today = getHariIni();
       if (!presensiTanggal.value) presensiTanggal.value = today;
+      if (!filterTanggalPresensi.value) filterTanggalPresensi.value = today;
       if (!prestasiTanggal.value) prestasiTanggal.value = today;
       if (!pelanggaranTanggal.value) pelanggaranTanggal.value = today;
     }
@@ -504,6 +566,28 @@
       btn.addEventListener('click', () => pilihTab(btn.dataset.tab));
     });
 
+    pilihSiswaAbsen.addEventListener('change', () => {
+      const opt = pilihSiswaAbsen.options[pilihSiswaAbsen.selectedIndex];
+      if (!opt || !opt.value) return;
+      presensiNama.value = opt.dataset.nama || '';
+      document.getElementById('presensiNisn').value = opt.dataset.nisn || '';
+    });
+
+    presensiTanggal.addEventListener('change', () => {
+      if (presensiTanggal.value) {
+        filterTanggalPresensi.value = presensiTanggal.value;
+        if (tabAktif === 'presensi') muatPresensi();
+      }
+    });
+
+    filterTanggalPresensi.addEventListener('change', () => {
+      if (tabAktif === 'presensi') muatPresensi();
+    });
+
+    filterKelasPresensi.addEventListener('change', () => {
+      if (tabAktif === 'presensi') muatPresensi();
+    });
+
     function terapkanSesi(user) {
       userAktif = user;
       panelLogin.classList.add('hidden');
@@ -519,7 +603,7 @@
       if (isAksesGlobal(role) || !kelasWali) {
         infoKelas.textContent = 'Semua Kelas';
         judulTabelSiswa.textContent = 'Daftar Data Siswa Tersimpan (Semua Kelas)';
-        judulTabelPresensi.textContent = 'Rekap Presensi Siswa (Semua Kelas)';
+        judulTabelPresensi.textContent = 'Rekap Kehadiran Siswa (Semua Kelas)';
         judulTabelPrestasi.textContent = 'Daftar Prestasi Siswa (Semua Kelas)';
         judulTabelPelanggaran.textContent = 'Rekap Pelanggaran Siswa & Poin (Semua Kelas)';
 
@@ -527,11 +611,12 @@
         cardInputPresensi.classList.add('hidden');
         cardInputPrestasi.classList.add('hidden');
         cardInputPelanggaran.classList.add('hidden');
+        filterKelasPresensiWrap.classList.remove('hidden');
 
         inputKelas.value = '';
         inputKelas.readOnly = false;
         presensiKelas.value = '';
-        presensiKelas.readOnly = false;
+        presensiKelas.readOnly = true;
         prestasiKelas.value = '';
         prestasiKelas.readOnly = false;
         pelanggaranKelas.value = '';
@@ -539,7 +624,7 @@
       } else {
         infoKelas.textContent = kelasWali;
         judulTabelSiswa.textContent = `Daftar Data Siswa Tersimpan (Kelas ${kelasWali})`;
-        judulTabelPresensi.textContent = `Rekap Presensi Siswa (Kelas ${kelasWali})`;
+        judulTabelPresensi.textContent = `Rekap Kehadiran Siswa (Kelas ${kelasWali})`;
         judulTabelPrestasi.textContent = `Daftar Prestasi Siswa (Kelas ${kelasWali})`;
         judulTabelPelanggaran.textContent = `Rekap Pelanggaran Siswa & Poin (Kelas ${kelasWali})`;
 
@@ -547,6 +632,7 @@
         cardInputPresensi.classList.remove('hidden');
         cardInputPrestasi.classList.remove('hidden');
         cardInputPelanggaran.classList.remove('hidden');
+        filterKelasPresensiWrap.classList.add('hidden');
 
         inputKelas.value = kelasWali;
         inputKelas.readOnly = true;
@@ -598,6 +684,7 @@
 
     btnKeluar.addEventListener('click', () => {
       userAktif = null;
+      daftarSiswaCache = [];
       formLogin.reset();
       formSiswa.reset();
       formPresensi.reset();
@@ -611,26 +698,48 @@
       panelLogin.classList.remove('hidden');
     });
 
+    async function ambilDaftarSiswa(kelasFilter = '') {
+      let url = `${ENDPOINT_SISWA}?select=*&order="NAMA SISWA".asc`;
+      if (kelasFilter) {
+        url += `&KELAS=eq.${encodeURIComponent(kelasFilter)}`;
+      }
+      const res = await fetch(url, { headers });
+      const text = await res.text();
+      if (!res.ok) {
+        throw new Error(`Error muat siswa (${res.status}): ${text}`);
+      }
+      return JSON.parse(text);
+    }
+
+    function isiDropdownSiswaAbsen(siswaList) {
+      pilihSiswaAbsen.innerHTML = '<option value="">-- Pilih nama siswa atau ketik di sebelah --</option>';
+      siswaList.forEach(s => {
+        const nama = s['NAMA SISWA'] || '';
+        if (!nama) return;
+        const opt = document.createElement('option');
+        opt.value = nama;
+        opt.textContent = `${nama} (${s['KELAS'] || '-'})`;
+        opt.dataset.nama = nama;
+        opt.dataset.nisn = s.nisn || '';
+        pilihSiswaAbsen.appendChild(opt);
+      });
+    }
+
     async function muatDataSiswa() {
       if (!userAktif) return;
       tabelSiswaBody.innerHTML = '<tr><td colspan="9">Memuat data...</td></tr>';
 
       const role = (userAktif.role || '').toLowerCase().trim();
       const kelasWali = (userAktif.kelas || '').trim();
-
-      let url = `${ENDPOINT_SISWA}?select=*&order=id.desc`;
-      if (!isAksesGlobal(role) && kelasWali) {
-        url += `&KELAS=eq.${encodeURIComponent(kelasWali)}`;
-      }
+      const filterKelas = (!isAksesGlobal(role) && kelasWali) ? kelasWali : '';
 
       try {
-        const res = await fetch(url, { headers });
-        const text = await res.text();
-        if (!res.ok) {
-          tabelSiswaBody.innerHTML = `<tr><td colspan="9" class="error">Error muat data (${res.status}): ${text}</td></tr>`;
-          return;
+        const data = await ambilDaftarSiswa(filterKelas);
+        daftarSiswaCache = data;
+        if (!isAksesGlobal(role) && kelasWali) {
+          isiDropdownSiswaAbsen(data);
         }
-        const data = JSON.parse(text);
+
         if (!data.length) {
           tabelSiswaBody.innerHTML = '<tr><td colspan="9">Belum ada data siswa untuk kelas ini.</td></tr>';
           return;
@@ -649,7 +758,7 @@
           </tr>
         `).join('');
       } catch (err) {
-        tabelSiswaBody.innerHTML = `<tr><td colspan="9" class="error">Gagal koneksi: ${err.message}</td></tr>`;
+        tabelSiswaBody.innerHTML = `<tr><td colspan="9" class="error">${err.message}</td></tr>`;
       }
     }
 
@@ -710,41 +819,139 @@
 
     async function muatPresensi() {
       if (!userAktif) return;
-      tabelPresensiBody.innerHTML = '<tr><td colspan="7">Memuat data presensi...</td></tr>';
+      tabelPresensiBody.innerHTML = '<tr><td colspan="7">Memuat rekap presensi...</td></tr>';
 
       const role = (userAktif.role || '').toLowerCase().trim();
       const kelasWali = (userAktif.kelas || '').trim();
+      const tanggalDipilih = filterTanggalPresensi.value || presensiTanggal.value || getHariIni();
 
-      let url = `${ENDPOINT_PRESENSI}?select=*&order=id.desc`;
+      let kelasTarget = '';
       if (!isAksesGlobal(role) && kelasWali) {
-        url += `&kelas=eq.${encodeURIComponent(kelasWali)}`;
+        kelasTarget = kelasWali;
+      } else if (filterKelasPresensi.value && filterKelasPresensi.value !== 'ALL') {
+        kelasTarget = filterKelasPresensi.value;
       }
 
       try {
-        const res = await fetch(url, { headers });
-        const text = await res.text();
-        if (!res.ok) {
-          tabelPresensiBody.innerHTML = `<tr><td colspan="7" class="error">Error muat presensi (${res.status}): ${text}</td></tr>`;
+        const siswaList = await ambilDaftarSiswa(kelasTarget);
+
+        // Isi pilihan filter kelas untuk admin/kamad sekali saja
+        if (isAksesGlobal(role)) {
+          const semuaSiswa = await ambilDaftarSiswa('');
+          const kelasUnik = [...new Set(semuaSiswa.map(s => (s['KELAS'] || '').trim()).filter(Boolean))].sort();
+          const nilaiSekarang = filterKelasPresensi.value || 'ALL';
+          filterKelasPresensi.innerHTML = '<option value="ALL">Semua Kelas</option>' +
+            kelasUnik.map(k => `<option value="${k}">${k}</option>`).join('');
+          filterKelasPresensi.value = kelasUnik.includes(nilaiSekarang) ? nilaiSekarang : 'ALL';
+        }
+
+        let urlAbsen = `${ENDPOINT_PRESENSI}?select=*&tanggal=eq.${encodeURIComponent(tanggalDipilih)}&order=id.desc`;
+        if (kelasTarget) {
+          urlAbsen += `&kelas=eq.${encodeURIComponent(kelasTarget)}`;
+        }
+
+        const resAbsen = await fetch(urlAbsen, { headers });
+        const textAbsen = await resAbsen.text();
+        if (!resAbsen.ok) {
+          tabelPresensiBody.innerHTML = `<tr><td colspan="7" class="error">Error muat presensi (${resAbsen.status}): ${textAbsen}</td></tr>`;
           return;
         }
-        const data = JSON.parse(text);
-        if (!data.length) {
-          tabelPresensiBody.innerHTML = '<tr><td colspan="7">Belum ada data presensi untuk kelas ini.</td></tr>';
+
+        const absenList = JSON.parse(textAbsen);
+        const petaTidakMasuk = {};
+
+        absenList.forEach(item => {
+          const kunci = `${(item.kelas || '').trim().toLowerCase()}|${(item.nama_siswa || '').trim().toLowerCase()}`;
+          petaTidakMasuk[kunci] = item;
+        });
+
+        // Gabungkan siswa yang masuk (dari daftar siswa) dan siswa yang tidak masuk
+        const barisGabungan = [];
+        const kunciTerproses = new Set();
+
+        siswaList.forEach(s => {
+          const nama = (s['NAMA SISWA'] || '').trim();
+          const kls = (s['KELAS'] || '').trim();
+          const nisn = s.nisn || '-';
+          const kunci = `${kls.toLowerCase()}|${nama.toLowerCase()}`;
+          kunciTerproses.add(kunci);
+
+          if (petaTidakMasuk[kunci]) {
+            const abs = petaTidakMasuk[kunci];
+            barisGabungan.push({
+              tanggal: tanggalDipilih,
+              kelas: kls || '-',
+              nisn: abs.nisn || nisn,
+              nama_siswa: nama || '-',
+              status: abs.status_hadir || 'Tidak Masuk',
+              keterangan: abs.keterangan || '-',
+              isMasuk: false
+            });
+          } else {
+            barisGabungan.push({
+              tanggal: tanggalDipilih,
+              kelas: kls || '-',
+              nisn,
+              nama_siswa: nama || '-',
+              status: 'Masuk (Hadir)',
+              keterangan: 'Hadir otomatis dari daftar siswa',
+              isMasuk: true
+            });
+          }
+        });
+
+        // Jika ada nama tidak masuk yang diketik manual dan belum ada di daftar siswa
+        absenList.forEach(abs => {
+          const nama = (abs.nama_siswa || '').trim();
+          const kls = (abs.kelas || '').trim();
+          const kunci = `${kls.toLowerCase()}|${nama.toLowerCase()}`;
+          if (!kunciTerproses.has(kunci)) {
+            barisGabungan.push({
+              tanggal: tanggalDipilih,
+              kelas: kls || '-',
+              nisn: abs.nisn || '-',
+              nama_siswa: nama || '-',
+              status: abs.status_hadir || 'Tidak Masuk',
+              keterangan: abs.keterangan || 'Belum terdaftar di data siswa',
+              isMasuk: false
+            });
+          }
+        });
+
+        const jmlHadir = barisGabungan.filter(b => b.isMasuk).length;
+        const jmlSakit = barisGabungan.filter(b => (b.status || '').toLowerCase() === 'sakit').length;
+        const jmlIzin = barisGabungan.filter(b => (b.status || '').toLowerCase() === 'izin').length;
+        const jmlAlpha = barisGabungan.filter(b => (b.status || '').toLowerCase() === 'alpha').length;
+
+        countHadir.textContent = jmlHadir;
+        countSakit.textContent = jmlSakit;
+        countIzin.textContent = jmlIzin;
+        countAlpha.textContent = jmlAlpha;
+
+        if (!barisGabungan.length) {
+          tabelPresensiBody.innerHTML = '<tr><td colspan="7">Belum ada data siswa untuk kelas/tanggal ini.</td></tr>';
           return;
         }
-        tabelPresensiBody.innerHTML = data.map((row, i) => `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${row.tanggal || '-'}</td>
-            <td>${row.kelas || '-'}</td>
-            <td>${row.nisn || '-'}</td>
-            <td>${row.nama_siswa || '-'}</td>
-            <td>${row.status_hadir || '-'}</td>
-            <td>${row.keterangan || '-'}</td>
-          </tr>
-        `).join('');
+
+        tabelPresensiBody.innerHTML = barisGabungan.map((row, i) => {
+          const badge = row.isMasuk
+            ? `<span class="badge-hadir">Masuk (Hadir)</span>`
+            : `<span class="badge-tidak">${row.status}</span>`;
+
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${row.tanggal}</td>
+              <td>${row.kelas}</td>
+              <td>${row.nisn}</td>
+              <td>${row.nama_siswa}</td>
+              <td>${badge}</td>
+              <td>${row.keterangan}</td>
+            </tr>
+          `;
+        }).join('');
       } catch (err) {
-        tabelPresensiBody.innerHTML = `<tr><td colspan="7" class="error">Gagal koneksi: ${err.message}</td></tr>`;
+        tabelPresensiBody.innerHTML = `<tr><td colspan="7" class="error">Gagal memuat presensi: ${err.message}</td></tr>`;
       }
     }
 
@@ -765,7 +972,7 @@
         tanggal: presensiTanggal.value,
         kelas: kelasFinal,
         nisn: document.getElementById('presensiNisn').value.trim() || null,
-        nama_siswa: document.getElementById('presensiNama').value.trim(),
+        nama_siswa: presensiNama.value.trim(),
         status_hadir: document.getElementById('presensiStatus').value,
         keterangan: document.getElementById('presensiKeterangan').value.trim() || null,
         diinput_oleh: userAktif.email
@@ -779,7 +986,7 @@
         });
         const text = await res.text();
         btnSimpanPresensi.disabled = false;
-        btnSimpanPresensi.textContent = 'Simpan Presensi';
+        btnSimpanPresensi.textContent = 'Simpan Ketidakhadiran';
 
         if (!res.ok) {
           statusPresensi.textContent = `Gagal (${res.status}): ${text}`;
@@ -787,17 +994,19 @@
           return;
         }
 
-        statusPresensi.textContent = 'Berhasil! Presensi siswa tersimpan.';
+        filterTanggalPresensi.value = presensiTanggal.value;
+        statusPresensi.textContent = 'Berhasil! Data siswa yang tidak masuk tersimpan.';
         statusPresensi.className = 'status success';
         formPresensi.reset();
         setTanggalDefault();
+        pilihSiswaAbsen.value = '';
         if (!isAksesGlobal(role) && kelasWali) {
           presensiKelas.value = kelasWali;
         }
         muatPresensi();
       } catch (err) {
         btnSimpanPresensi.disabled = false;
-        btnSimpanPresensi.textContent = 'Simpan Presensi';
+        btnSimpanPresensi.textContent = 'Simpan Ketidakhadiran';
         statusPresensi.textContent = `Gagal jaringan: ${err.message}`;
         statusPresensi.className = 'status error';
       }
