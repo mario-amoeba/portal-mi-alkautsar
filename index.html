@@ -10,7 +10,7 @@
     header { background: #15803d; color: white; padding: 18px; text-align: center; }
     header h1 { margin: 0; font-size: 1.4rem; }
     header p { margin: 4px 0 0; font-size: 0.9rem; }
-    .container { max-width: 1080px; margin: 20px auto; padding: 0 14px; }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 14px; }
     .card { background: white; border-radius: 10px; padding: 18px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .form-group { display: flex; flex-direction: column; }
@@ -24,7 +24,14 @@
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .tab-btn { background: white; color: #15803d; border: 1px solid #15803d; padding: 9px 14px; border-radius: 7px; font-weight: bold; cursor: pointer; }
     .tab-btn.active { background: #15803d; color: white; }
+    .konsekuensi-panel { margin-bottom: 12px; padding: 12px 14px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; font-size: 0.9rem; color: #78350f; }
+    .konsekuensi-panel ul { margin: 6px 0 0; padding-left: 18px; }
+    .konsekuensi-panel li { margin-bottom: 3px; }
     .summary-box { margin-bottom: 10px; padding: 8px 12px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 6px; font-size: 0.9rem; font-weight: bold; }
+    .badge-poin1 { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #fef9c3; color: #854d0e; font-weight: bold; font-size: 0.8rem; }
+    .badge-poin2 { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #ffedd5; color: #9a3412; font-weight: bold; font-size: 0.8rem; }
+    .badge-poin3 { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #fce7f3; color: #9d174d; font-weight: bold; font-size: 0.8rem; }
+    .badge-poin4 { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-weight: bold; font-size: 0.8rem; }
     .status { margin-top: 10px; font-weight: bold; }
     .error { color: #dc2626; }
     .success { color: #15803d; }
@@ -319,11 +326,17 @@
               </div>
               <div class="form-group">
                 <label>Poin Pelanggaran *</label>
-                <input type="number" id="pelanggaranPoin" min="1" required placeholder="Contoh: 5" />
+                <select id="pelanggaranPoin" required>
+                  <option value="">-- Pilih Poin --</option>
+                  <option value="1">1 Poin (Teguran lisan & pembinaan)</option>
+                  <option value="2">2 Poin (Menghadap Waka Kesiswaan)</option>
+                  <option value="3">3 Poin (Konfirmasi ke wali murid)</option>
+                  <option value="4">4 Poin (Panggil orang tua)</option>
+                </select>
               </div>
               <div class="form-group full">
                 <label>Tindak Lanjut / Pembinaan</label>
-                <input type="text" id="pelanggaranTindakLanjut" placeholder="Contoh: Teguran & pembinaan wali kelas" />
+                <input type="text" id="pelanggaranTindakLanjut" placeholder="Contoh: Teguran wali kelas / menghadap waka kesiswaan / konfirmasi wali murid" />
               </div>
             </div>
             <button type="submit" class="btn" id="btnSimpanPelanggaran">Simpan Pelanggaran</button>
@@ -333,6 +346,17 @@
 
         <div class="card">
           <h2 id="judulTabelPelanggaran">Rekap Pelanggaran Siswa & Poin</h2>
+
+          <div class="konsekuensi-panel">
+            <strong>Aturan Konsekuensi Poin Pelanggaran:</strong>
+            <ul>
+              <li><strong>Poin 1:</strong> Teguran lisan & pembinaan langsung oleh wali kelas.</li>
+              <li><strong>Poin 2:</strong> Menghadap Waka Kesiswaan.</li>
+              <li><strong>Poin 3:</strong> Konfirmasi ke wali murid.</li>
+              <li><strong>Poin 4:</strong> Panggil orang tua.</li>
+            </ul>
+          </div>
+
           <div id="totalPoinBox" class="summary-box">Total Poin Pelanggaran: 0</div>
           <div class="table-wrap">
             <table>
@@ -345,11 +369,12 @@
                   <th>Nama Siswa</th>
                   <th>Jenis Pelanggaran</th>
                   <th>Poin</th>
+                  <th>Konsekuensi (Akumulasi Siswa)</th>
                   <th>Tindak Lanjut</th>
                 </tr>
               </thead>
               <tbody id="tabelPelanggaranBody">
-                <tr><td colspan="8">Memuat data pelanggaran...</td></tr>
+                <tr><td colspan="9">Memuat data pelanggaran...</td></tr>
               </tbody>
             </table>
           </div>
@@ -395,7 +420,6 @@
     const tabPrestasi = document.getElementById('tab-prestasi');
     const tabPelanggaran = document.getElementById('tab-pelanggaran');
 
-    // Elemen Data Siswa
     const cardInputSiswa = document.getElementById('cardInputSiswa');
     const judulTabelSiswa = document.getElementById('judulTabelSiswa');
     const formSiswa = document.getElementById('formSiswa');
@@ -404,7 +428,6 @@
     const statusSiswa = document.getElementById('statusSiswa');
     const tabelSiswaBody = document.getElementById('tabelSiswaBody');
 
-    // Elemen Presensi
     const cardInputPresensi = document.getElementById('cardInputPresensi');
     const judulTabelPresensi = document.getElementById('judulTabelPresensi');
     const formPresensi = document.getElementById('formPresensi');
@@ -414,7 +437,6 @@
     const statusPresensi = document.getElementById('statusPresensi');
     const tabelPresensiBody = document.getElementById('tabelPresensiBody');
 
-    // Elemen Prestasi
     const cardInputPrestasi = document.getElementById('cardInputPrestasi');
     const judulTabelPrestasi = document.getElementById('judulTabelPrestasi');
     const formPrestasi = document.getElementById('formPrestasi');
@@ -424,7 +446,6 @@
     const statusPrestasi = document.getElementById('statusPrestasi');
     const tabelPrestasiBody = document.getElementById('tabelPrestasiBody');
 
-    // Elemen Pelanggaran
     const cardInputPelanggaran = document.getElementById('cardInputPelanggaran');
     const judulTabelPelanggaran = document.getElementById('judulTabelPelanggaran');
     const formPelanggaran = document.getElementById('formPelanggaran');
@@ -444,6 +465,23 @@
 
     function isAksesGlobal(role) {
       return role === 'admin' || role === 'kepala_madrasah' || role === 'kepala madrasah';
+    }
+
+    function getKonsekuensiBadge(totalPoinSiswa) {
+      const poin = Number(totalPoinSiswa) || 0;
+      if (poin >= 4) {
+        return `<span class="badge-poin4">Poin ${poin}: Panggil Orang Tua</span>`;
+      }
+      if (poin === 3) {
+        return `<span class="badge-poin3">Poin 3: Konfirmasi ke Wali Murid</span>`;
+      }
+      if (poin === 2) {
+        return `<span class="badge-poin2">Poin 2: Menghadap Waka Kesiswaan</span>`;
+      }
+      if (poin === 1) {
+        return `<span class="badge-poin1">Poin 1: Teguran Lisan</span>`;
+      }
+      return '-';
     }
 
     function pilihTab(namaTab) {
@@ -866,7 +904,7 @@
 
     async function muatPelanggaran() {
       if (!userAktif) return;
-      tabelPelanggaranBody.innerHTML = '<tr><td colspan="8">Memuat data pelanggaran...</td></tr>';
+      tabelPelanggaranBody.innerHTML = '<tr><td colspan="9">Memuat data pelanggaran...</td></tr>';
       totalPoinBox.textContent = 'Total Poin Pelanggaran: 0';
 
       const role = (userAktif.role || '').toLowerCase().trim();
@@ -881,12 +919,12 @@
         const res = await fetch(url, { headers });
         const text = await res.text();
         if (!res.ok) {
-          tabelPelanggaranBody.innerHTML = `<tr><td colspan="8" class="error">Error muat pelanggaran (${res.status}): ${text}</td></tr>`;
+          tabelPelanggaranBody.innerHTML = `<tr><td colspan="9" class="error">Error muat pelanggaran (${res.status}): ${text}</td></tr>`;
           return;
         }
         const data = JSON.parse(text);
         if (!data.length) {
-          tabelPelanggaranBody.innerHTML = '<tr><td colspan="8">Belum ada data pelanggaran untuk kelas ini.</td></tr>';
+          tabelPelanggaranBody.innerHTML = '<tr><td colspan="9">Belum ada data pelanggaran untuk kelas ini.</td></tr>';
           totalPoinBox.textContent = 'Total Poin Pelanggaran: 0';
           return;
         }
@@ -894,20 +932,32 @@
         const totalPoin = data.reduce((sum, item) => sum + (Number(item.poin) || 0), 0);
         totalPoinBox.textContent = `Total Poin Pelanggaran: ${totalPoin}`;
 
-        tabelPelanggaranBody.innerHTML = data.map((row, i) => `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${row.tanggal || '-'}</td>
-            <td>${row.kelas || '-'}</td>
-            <td>${row.nisn || '-'}</td>
-            <td>${row.nama_siswa || '-'}</td>
-            <td>${row.jenis_pelanggaran || '-'}</td>
-            <td><strong>${row.poin ?? 0}</strong></td>
-            <td>${row.tindak_lanjut || '-'}</td>
-          </tr>
-        `).join('');
+        const poinPerSiswa = {};
+        data.forEach(item => {
+          const kunci = `${(item.kelas || '').trim().toLowerCase()}|${(item.nama_siswa || '').trim().toLowerCase()}`;
+          poinPerSiswa[kunci] = (poinPerSiswa[kunci] || 0) + (Number(item.poin) || 0);
+        });
+
+        tabelPelanggaranBody.innerHTML = data.map((row, i) => {
+          const kunci = `${(row.kelas || '').trim().toLowerCase()}|${(row.nama_siswa || '').trim().toLowerCase()}`;
+          const akumulasiSiswa = poinPerSiswa[kunci] || (Number(row.poin) || 0);
+
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${row.tanggal || '-'}</td>
+              <td>${row.kelas || '-'}</td>
+              <td>${row.nisn || '-'}</td>
+              <td>${row.nama_siswa || '-'}</td>
+              <td>${row.jenis_pelanggaran || '-'}</td>
+              <td><strong>${row.poin ?? 0}</strong></td>
+              <td>${getKonsekuensiBadge(akumulasiSiswa)}</td>
+              <td>${row.tindak_lanjut || '-'}</td>
+            </tr>
+          `;
+        }).join('');
       } catch (err) {
-        tabelPelanggaranBody.innerHTML = `<tr><td colspan="8" class="error">Gagal koneksi: ${err.message}</td></tr>`;
+        tabelPelanggaranBody.innerHTML = `<tr><td colspan="9" class="error">Gagal koneksi: ${err.message}</td></tr>`;
       }
     }
 
