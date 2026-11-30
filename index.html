@@ -18,17 +18,30 @@
     label { font-size: 0.85rem; font-weight: bold; margin-bottom: 4px; }
     input, select, textarea { padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
     input[readonly] { background: #f1f5f9; color: #334155; font-weight: bold; }
-    .no-urut-box { margin-bottom: 14px; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; }
-    .no-urut-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
-    .btn-no { min-width: 40px; height: 38px; padding: 0 10px; border: 1px solid #15803d; background: white; color: #15803d; border-radius: 6px; font-weight: bold; cursor: pointer; }
-    .btn-no:hover { background: #dcfce7; }
-    .btn-no.aktif { background: #15803d; color: white; }
     .btn { margin-top: 14px; background: #15803d; color: white; border: none; padding: 11px 18px; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .btn-keluar { background: #475569; margin-top: 0; }
     .topbar-user { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #ecfdf5; border: 1px solid #bbf7d0; padding: 12px 16px; border-radius: 8px; margin-bottom: 14px; }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .tab-btn { background: white; color: #15803d; border: 1px solid #15803d; padding: 9px 14px; border-radius: 7px; font-weight: bold; cursor: pointer; }
     .tab-btn.active { background: #15803d; color: white; }
+
+    /* Grid Klik Nomor Siswa */
+    .no-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin-top: 10px; }
+    .btn-nomor { padding: 10px 6px; border: 2px solid #15803d; background: white; color: #15803d; border-radius: 8px; font-size: 1.05rem; font-weight: bold; cursor: pointer; text-align: center; }
+    .btn-nomor:hover { background: #dcfce7; }
+    .btn-nomor.terpilih { background: #15803d; color: white; }
+    .btn-nomor.sudah-sia { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .btn-nomor.sudah-sia.terpilih { background: #dc2626; color: white; }
+
+    .aksi-cepat-box { margin-top: 14px; padding: 14px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; }
+    .aksi-cepat-info { font-size: 0.95rem; margin-bottom: 10px; color: #14532d; }
+    .sia-buttons { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn-sia { border: none; color: white; padding: 10px 18px; border-radius: 7px; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
+    .btn-s { background: #ca8a04; }
+    .btn-i { background: #2563eb; }
+    .btn-a { background: #dc2626; }
+    .btn-sia:disabled { opacity: 0.6; cursor: not-allowed; }
+
     .rekap-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .rekap-item { padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; }
     .rekap-item strong { display: block; font-size: 1.25rem; margin-top: 2px; }
@@ -168,60 +181,42 @@
         </div>
       </div>
 
-      <!-- TAB 2: PRESENSI SISWA (KLIK NO URUT + S / I / A) -->
+      <!-- TAB 2: PRESENSI SISWA (TINGGAL KLIK NO SISWA -> KLIK S / I / A) -->
       <div id="tab-presensi" class="hidden">
         <div class="card" id="cardInputPresensi">
-          <h2>Catat Siswa Tidak Masuk (Klik No Urut)</h2>
+          <h2>Presensi Siswa Tidak Masuk (Klik Nomor Siswa)</h2>
           <p style="margin-top:0; font-size:0.9rem; color:#475569;">
-            Klik <strong>No Urut Siswa</strong> di bawah agar <strong>Nama</strong> dan <strong>NISN</strong> otomatis terisi, lalu pilih <strong>S</strong>, <strong>I</strong>, atau <strong>A</strong>. Siswa lain otomatis terbaca masuk.
+            Cukup <strong>klik nomor siswa</strong> yang tidak masuk, lalu klik <strong>S</strong>, <strong>I</strong>, atau <strong>A</strong>. Siswa lain otomatis terbaca masuk.
           </p>
 
-          <div class="no-urut-box">
-            <label>Klik No Urut Siswa Kelas:</label>
-            <div id="daftarTombolNoUrut" class="no-urut-grid">
-              <span style="font-size:0.85rem; color:#64748b;">Memuat daftar nomor siswa...</span>
+          <div class="grid" style="max-width:460px; margin-bottom:10px;">
+            <div class="form-group">
+              <label>Tanggal</label>
+              <input type="date" id="presensiTanggal" required />
+            </div>
+            <div class="form-group">
+              <label>Kelas</label>
+              <input type="text" id="presensiKelas" required readonly />
             </div>
           </div>
 
-          <form id="formPresensi">
-            <div class="grid">
-              <div class="form-group">
-                <label>Tanggal *</label>
-                <input type="date" id="presensiTanggal" required />
-              </div>
-              <div class="form-group">
-                <label>Kelas *</label>
-                <input type="text" id="presensiKelas" required readonly />
-              </div>
-              <div class="form-group">
-                <label>No Urut Terpilih</label>
-                <input type="text" id="presensiNoUrut" readonly placeholder="Klik angka no urut" />
-              </div>
-              <div class="form-group">
-                <label>Nama Siswa *</label>
-                <input type="text" id="presensiNama" required readonly placeholder="Otomatis terisi saat klik no" />
-              </div>
-              <div class="form-group">
-                <label>NISN</label>
-                <input type="text" id="presensiNisn" readonly placeholder="Otomatis terisi saat klik no" />
-              </div>
-              <div class="form-group">
-                <label>Status Tidak Masuk (S / I / A) *</label>
-                <select id="presensiStatus" required>
-                  <option value="">-- Pilih S / I / A --</option>
-                  <option value="S">S - Sakit</option>
-                  <option value="I">I - Izin</option>
-                  <option value="A">A - Alpha</option>
-                </select>
-              </div>
-              <div class="form-group full">
-                <label>Keterangan</label>
-                <input type="text" id="presensiKeterangan" placeholder="Contoh: Demam / surat izin orang tua" />
-              </div>
+          <div id="gridNomorSiswa" class="no-grid">
+            <span style="font-size:0.85rem; color:#64748b;">Memuat nomor siswa...</span>
+          </div>
+
+          <div id="aksiCepatSIA" class="aksi-cepat-box hidden">
+            <div class="aksi-cepat-info">
+              No. <strong id="noTerpilihLabel">-</strong> — <strong id="namaTerpilihLabel">-</strong> (NISN: <span id="nisnTerpilihLabel">-</span>)
             </div>
-            <button type="submit" class="btn" id="btnSimpanPresensi">Simpan Ketidakhadiran</button>
-            <div id="statusPresensi" class="status"></div>
-          </form>
+            <div class="sia-buttons">
+              <button type="button" class="btn-sia btn-s" data-kode="S">S (Sakit)</button>
+              <button type="button" class="btn-sia btn-i" data-kode="I">I (Izin)</button>
+              <button type="button" class="btn-sia btn-a" data-kode="A">A (Alpha)</button>
+              <input type="text" id="presensiKeterangan" placeholder="Keterangan (opsional)" style="flex:1; min-width:180px;" />
+            </div>
+          </div>
+
+          <div id="statusPresensi" class="status"></div>
         </div>
 
         <div class="card">
@@ -476,7 +471,8 @@
 
     let userAktif = null;
     let tabAktif = 'siswa';
-    let daftarSiswaKelasAktif = [];
+    let siswaTerpilihAbsen = null;
+    let petaSIAHariIni = {};
 
     const panelLogin = document.getElementById('panelLogin');
     const panelUtama = document.getElementById('panelUtama');
@@ -505,15 +501,14 @@
 
     const cardInputPresensi = document.getElementById('cardInputPresensi');
     const judulTabelPresensi = document.getElementById('judulTabelPresensi');
-    const daftarTombolNoUrut = document.getElementById('daftarTombolNoUrut');
-    const formPresensi = document.getElementById('formPresensi');
     const presensiTanggal = document.getElementById('presensiTanggal');
     const presensiKelas = document.getElementById('presensiKelas');
-    const presensiNoUrut = document.getElementById('presensiNoUrut');
-    const presensiNama = document.getElementById('presensiNama');
-    const presensiNisn = document.getElementById('presensiNisn');
-    const presensiStatus = document.getElementById('presensiStatus');
-    const btnSimpanPresensi = document.getElementById('btnSimpanPresensi');
+    const gridNomorSiswa = document.getElementById('gridNomorSiswa');
+    const aksiCepatSIA = document.getElementById('aksiCepatSIA');
+    const noTerpilihLabel = document.getElementById('noTerpilihLabel');
+    const namaTerpilihLabel = document.getElementById('namaTerpilihLabel');
+    const nisnTerpilihLabel = document.getElementById('nisnTerpilihLabel');
+    const presensiKeterangan = document.getElementById('presensiKeterangan');
     const statusPresensi = document.getElementById('statusPresensi');
     const tabelPresensiBody = document.getElementById('tabelPresensiBody');
     const filterTanggalPresensi = document.getElementById('filterTanggalPresensi');
@@ -621,6 +616,8 @@
     presensiTanggal.addEventListener('change', () => {
       if (presensiTanggal.value) {
         filterTanggalPresensi.value = presensiTanggal.value;
+        siswaTerpilihAbsen = null;
+        aksiCepatSIA.classList.add('hidden');
         if (tabAktif === 'presensi') muatPresensi();
       }
     });
@@ -645,32 +642,105 @@
       pelanggaranNisn.value = opt && opt.value ? (opt.dataset.nisn || '') : '';
     });
 
-    function renderTombolNoUrut(siswaList) {
-      daftarSiswaKelasAktif = siswaList;
+    function renderGridNomorSiswa(siswaList, petaSIA) {
       if (!siswaList.length) {
-        daftarTombolNoUrut.innerHTML = '<span style="font-size:0.85rem; color:#dc2626;">Belum ada data siswa di kelas ini. Isi dulu di tab Data Siswa.</span>';
+        gridNomorSiswa.innerHTML = '<span style="font-size:0.85rem; color:#dc2626;">Belum ada data siswa di kelas ini.</span>';
+        aksiCepatSIA.classList.add('hidden');
         return;
       }
 
-      daftarTombolNoUrut.innerHTML = siswaList.map((s, idx) => {
+      gridNomorSiswa.innerHTML = siswaList.map((s, idx) => {
         const noUrut = idx + 1;
-        const nama = s['NAMA SISWA'] || '-';
-        const nisn = s.nisn || '';
-        return `<button type="button" class="btn-no" data-no="${noUrut}" data-nama="${encodeURIComponent(nama)}" data-nisn="${encodeURIComponent(nisn)}" title="No ${noUrut}: ${nama}">${noUrut}</button>`;
+        const nama = (s['NAMA SISWA'] || '').trim();
+        const nisn = s.nisn || '-';
+        const kunci = nama.toLowerCase();
+        const kodeSIA = petaSIA[kunci] ? normalisasiStatusSIA(petaSIA[kunci].status_hadir) : '';
+        const isTerpilih = siswaTerpilihAbsen && siswaTerpilihAbsen.no === noUrut;
+
+        let kelasTambahan = '';
+        if (kodeSIA) kelasTambahan += ' sudah-sia';
+        if (isTerpilih) kelasTambahan += ' terpilih';
+
+        return `
+          <button type="button" class="btn-nomor${kelasTambahan}" data-no="${noUrut}" data-nama="${encodeURIComponent(nama)}" data-nisn="${encodeURIComponent(nisn)}" title="No ${noUrut}: ${nama}">
+            ${noUrut}${kodeSIA ? `<div style="font-size:0.75rem;">(${kodeSIA})</div>` : ''}
+          </button>
+        `;
       }).join('');
 
-      daftarTombolNoUrut.querySelectorAll('.btn-no').forEach(btn => {
+      gridNomorSiswa.querySelectorAll('.btn-nomor').forEach(btn => {
         btn.addEventListener('click', () => {
-          daftarTombolNoUrut.querySelectorAll('.btn-no').forEach(b => b.classList.remove('aktif'));
-          btn.classList.add('aktif');
+          const no = Number(btn.dataset.no);
+          const nama = decodeURIComponent(btn.dataset.nama || '');
+          const nisn = decodeURIComponent(btn.dataset.nisn || '');
 
-          presensiNoUrut.value = btn.dataset.no || '';
-          presensiNama.value = decodeURIComponent(btn.dataset.nama || '');
-          presensiNisn.value = decodeURIComponent(btn.dataset.nisn || '');
+          siswaTerpilihAbsen = { no, nama, nisn };
+          noTerpilihLabel.textContent = String(no);
+          namaTerpilihLabel.textContent = nama || '-';
+          nisnTerpilihLabel.textContent = nisn || '-';
+          presensiKeterangan.value = '';
           statusPresensi.textContent = '';
+
+          aksiCepatSIA.classList.remove('hidden');
+          renderGridNomorSiswa(siswaList, petaSIA);
         });
       });
     }
+
+    document.querySelectorAll('.btn-sia').forEach(btnSIA => {
+      btnSIA.addEventListener('click', async () => {
+        if (!userAktif || !siswaTerpilihAbsen) return;
+
+        const kode = btnSIA.dataset.kode;
+        const role = (userAktif.role || '').toLowerCase().trim();
+        const kelasWali = (userAktif.kelas || '').trim();
+        const kelasFinal = (!isAksesGlobal(role) && kelasWali) ? kelasWali : presensiKelas.value.trim();
+
+        const semuaTombolSIA = document.querySelectorAll('.btn-sia');
+        semuaTombolSIA.forEach(b => b.disabled = true);
+        statusPresensi.textContent = `Menyimpan ${labelStatusSIA(kode)} untuk No. ${siswaTerpilihAbsen.no} (${siswaTerpilihAbsen.nama})...`;
+        statusPresensi.className = 'status';
+
+        const payload = {
+          tanggal: presensiTanggal.value || getHariIni(),
+          kelas: kelasFinal,
+          nisn: siswaTerpilihAbsen.nisn && siswaTerpilihAbsen.nisn !== '-' ? siswaTerpilihAbsen.nisn : null,
+          nama_siswa: siswaTerpilihAbsen.nama,
+          status_hadir: kode,
+          keterangan: presensiKeterangan.value.trim() || null,
+          diinput_oleh: userAktif.email
+        };
+
+        try {
+          const res = await fetch(ENDPOINT_PRESENSI, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(payload)
+          });
+          const text = await res.text();
+          semuaTombolSIA.forEach(b => b.disabled = false);
+
+          if (!res.ok) {
+            statusPresensi.textContent = `Gagal (${res.status}): ${text}`;
+            statusPresensi.className = 'status error';
+            return;
+          }
+
+          filterTanggalPresensi.value = payload.tanggal;
+          statusPresensi.textContent = `Tersimpan: No. ${siswaTerpilihAbsen.no} (${siswaTerpilihAbsen.nama}) = ${labelStatusSIA(kode)}`;
+          statusPresensi.className = 'status success';
+
+          siswaTerpilihAbsen = null;
+          aksiCepatSIA.classList.add('hidden');
+          presensiKeterangan.value = '';
+          muatPresensi();
+        } catch (err) {
+          semuaTombolSIA.forEach(b => b.disabled = false);
+          statusPresensi.textContent = `Gagal jaringan: ${err.message}`;
+          statusPresensi.className = 'status error';
+        }
+      });
+    });
 
     function isiDropdownSiswa(selectEl, siswaList) {
       selectEl.innerHTML = '<option value="">-- Pilih siswa (NISN otomatis) --</option>';
@@ -782,10 +852,10 @@
 
     btnKeluar.addEventListener('click', () => {
       userAktif = null;
-      daftarSiswaKelasAktif = [];
+      siswaTerpilihAbsen = null;
+      petaSIAHariIni = {};
       formLogin.reset();
       formSiswa.reset();
-      formPresensi.reset();
       formPrestasi.reset();
       formPelanggaran.reset();
       statusSiswa.textContent = '';
@@ -820,7 +890,6 @@
       try {
         const data = await ambilDaftarSiswa(filterKelas);
         if (!isAksesGlobal(role) && kelasWali) {
-          renderTombolNoUrut(data);
           isiDropdownSiswa(pilihSiswaPrestasi, data);
           isiDropdownSiswa(pilihSiswaPelanggaran, data);
         }
@@ -919,9 +988,6 @@
 
       try {
         const siswaList = await ambilDaftarSiswa(kelasTarget);
-        if (!isAksesGlobal(role) && kelasWali) {
-          renderTombolNoUrut(siswaList);
-        }
 
         if (isAksesGlobal(role)) {
           const semuaSiswa = await ambilDaftarSiswa('');
@@ -946,11 +1012,19 @@
 
         const absenList = JSON.parse(textAbsen);
         const petaTidakMasuk = {};
+        const petaSIAKelas = {};
 
         absenList.forEach(item => {
-          const kunci = `${(item.kelas || '').trim().toLowerCase()}|${(item.nama_siswa || '').trim().toLowerCase()}`;
+          const namaLower = (item.nama_siswa || '').trim().toLowerCase();
+          const kunci = `${(item.kelas || '').trim().toLowerCase()}|${namaLower}`;
           petaTidakMasuk[kunci] = item;
+          petaSIAKelas[namaLower] = item;
         });
+
+        petaSIAHariIni = petaSIAKelas;
+        if (!isAksesGlobal(role) && kelasWali) {
+          renderGridNomorSiswa(siswaList, petaSIAKelas);
+        }
 
         const barisGabungan = [];
         const kunciTerproses = new Set();
@@ -1039,75 +1113,6 @@
         tabelPresensiBody.innerHTML = `<tr><td colspan="7" class="error">Gagal memuat presensi: ${err.message}</td></tr>`;
       }
     }
-
-    formPresensi.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!userAktif) return;
-
-      if (!presensiNama.value.trim()) {
-        statusPresensi.textContent = 'Silakan klik nomor urut siswa terlebih dahulu.';
-        statusPresensi.className = 'status error';
-        return;
-      }
-
-      const role = (userAktif.role || '').toLowerCase().trim();
-      const kelasWali = (userAktif.kelas || '').trim();
-      const kelasFinal = (!isAksesGlobal(role) && kelasWali) ? kelasWali : presensiKelas.value.trim();
-
-      btnSimpanPresensi.disabled = true;
-      btnSimpanPresensi.textContent = 'Menyimpan...';
-      statusPresensi.textContent = '';
-      statusPresensi.className = 'status';
-
-      const payload = {
-        tanggal: presensiTanggal.value,
-        kelas: kelasFinal,
-        nisn: presensiNisn.value.trim() || null,
-        nama_siswa: presensiNama.value.trim(),
-        status_hadir: presensiStatus.value,
-        keterangan: document.getElementById('presensiKeterangan').value.trim() || null,
-        diinput_oleh: userAktif.email
-      };
-
-      try {
-        const res = await fetch(ENDPOINT_PRESENSI, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(payload)
-        });
-        const text = await res.text();
-        btnSimpanPresensi.disabled = false;
-        btnSimpanPresensi.textContent = 'Simpan Ketidakhadiran';
-
-        if (!res.ok) {
-          statusPresensi.textContent = `Gagal (${res.status}): ${text}`;
-          statusPresensi.className = 'status error';
-          return;
-        }
-
-        filterTanggalPresensi.value = presensiTanggal.value;
-        statusPresensi.textContent = 'Berhasil! Data S/I/A siswa tersimpan.';
-        statusPresensi.className = 'status success';
-
-        const tglSimpan = presensiTanggal.value;
-        formPresensi.reset();
-        presensiTanggal.value = tglSimpan;
-        presensiNoUrut.value = '';
-        presensiNama.value = '';
-        presensiNisn.value = '';
-        presensiStatus.value = '';
-        if (!isAksesGlobal(role) && kelasWali) {
-          presensiKelas.value = kelasWali;
-        }
-        daftarTombolNoUrut.querySelectorAll('.btn-no').forEach(b => b.classList.remove('aktif'));
-        muatPresensi();
-      } catch (err) {
-        btnSimpanPresensi.disabled = false;
-        btnSimpanPresensi.textContent = 'Simpan Ketidakhadiran';
-        statusPresensi.textContent = `Gagal jaringan: ${err.message}`;
-        statusPresensi.className = 'status error';
-      }
-    });
 
     async function muatPrestasi() {
       if (!userAktif) return;
