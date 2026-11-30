@@ -472,7 +472,6 @@
     let userAktif = null;
     let tabAktif = 'siswa';
     let siswaTerpilihAbsen = null;
-    let petaSIAHariIni = {};
 
     const panelLogin = document.getElementById('panelLogin');
     const panelUtama = document.getElementById('panelUtama');
@@ -853,7 +852,6 @@
     btnKeluar.addEventListener('click', () => {
       userAktif = null;
       siswaTerpilihAbsen = null;
-      petaSIAHariIni = {};
       formLogin.reset();
       formSiswa.reset();
       formPrestasi.reset();
@@ -1021,7 +1019,6 @@
           petaSIAKelas[namaLower] = item;
         });
 
-        petaSIAHariIni = petaSIAKelas;
         if (!isAksesGlobal(role) && kelasWali) {
           renderGridNomorSiswa(siswaList, petaSIAKelas);
         }
