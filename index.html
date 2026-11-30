@@ -10,7 +10,7 @@
     header { background: #15803d; color: white; padding: 18px; text-align: center; }
     header h1 { margin: 0; font-size: 1.4rem; }
     header p { margin: 4px 0 0; font-size: 0.9rem; }
-    .container { max-width: 1050px; margin: 20px auto; padding: 0 14px; }
+    .container { max-width: 1080px; margin: 20px auto; padding: 0 14px; }
     .card { background: white; border-radius: 10px; padding: 18px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .form-group { display: flex; flex-direction: column; }
@@ -24,6 +24,7 @@
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .tab-btn { background: white; color: #15803d; border: 1px solid #15803d; padding: 9px 14px; border-radius: 7px; font-weight: bold; cursor: pointer; }
     .tab-btn.active { background: #15803d; color: white; }
+    .summary-box { margin-bottom: 10px; padding: 8px 12px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 6px; font-size: 0.9rem; font-weight: bold; }
     .status { margin-top: 10px; font-weight: bold; }
     .error { color: #dc2626; }
     .success { color: #15803d; }
@@ -68,6 +69,8 @@
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="siswa">Data Siswa</button>
         <button type="button" class="tab-btn" data-tab="presensi">Presensi Siswa</button>
+        <button type="button" class="tab-btn" data-tab="prestasi">Prestasi Siswa</button>
+        <button type="button" class="tab-btn" data-tab="pelanggaran">Pelanggaran & Poin</button>
       </div>
 
       <!-- TAB 1: DATA SISWA -->
@@ -207,6 +210,151 @@
           </div>
         </div>
       </div>
+
+      <!-- TAB 3: PRESTASI SISWA -->
+      <div id="tab-prestasi" class="hidden">
+        <div class="card" id="cardInputPrestasi">
+          <h2>Input Prestasi Siswa</h2>
+          <form id="formPrestasi">
+            <div class="grid">
+              <div class="form-group">
+                <label>Tanggal *</label>
+                <input type="date" id="prestasiTanggal" required />
+              </div>
+              <div class="form-group">
+                <label>Kelas *</label>
+                <input type="text" id="prestasiKelas" required readonly />
+              </div>
+              <div class="form-group">
+                <label>NISN</label>
+                <input type="text" id="prestasiNisn" placeholder="Opsional" />
+              </div>
+              <div class="form-group">
+                <label>Nama Siswa *</label>
+                <input type="text" id="prestasiNama" required placeholder="Nama siswa berprestasi" />
+              </div>
+              <div class="form-group">
+                <label>Jenis Prestasi *</label>
+                <select id="prestasiJenis" required>
+                  <option value="">-- Pilih --</option>
+                  <option value="Akademik">Akademik</option>
+                  <option value="Non-Akademik">Non-Akademik</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Tingkat</label>
+                <select id="prestasiTingkat">
+                  <option value="">-- Pilih --</option>
+                  <option value="Madrasah">Madrasah</option>
+                  <option value="Kecamatan">Kecamatan</option>
+                  <option value="Kabupaten">Kabupaten</option>
+                  <option value="Provinsi">Provinsi</option>
+                  <option value="Nasional">Nasional</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nama Lomba / Kegiatan *</label>
+                <input type="text" id="prestasiKegiatan" required placeholder="Contoh: Lomba Tartil / KSM" />
+              </div>
+              <div class="form-group">
+                <label>Juara / Capaian *</label>
+                <input type="text" id="prestasiJuara" required placeholder="Contoh: Juara 1" />
+              </div>
+            </div>
+            <button type="submit" class="btn" id="btnSimpanPrestasi">Simpan Prestasi</button>
+            <div id="statusPrestasi" class="status"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 id="judulTabelPrestasi">Daftar Prestasi Siswa</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Tanggal</th>
+                  <th>Kelas</th>
+                  <th>NISN</th>
+                  <th>Nama Siswa</th>
+                  <th>Jenis</th>
+                  <th>Tingkat</th>
+                  <th>Kegiatan</th>
+                  <th>Juara / Capaian</th>
+                </tr>
+              </thead>
+              <tbody id="tabelPrestasiBody">
+                <tr><td colspan="9">Memuat data prestasi...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: PELANGGARAN & POIN -->
+      <div id="tab-pelanggaran" class="hidden">
+        <div class="card" id="cardInputPelanggaran">
+          <h2>Input Pelanggaran Siswa & Poin</h2>
+          <form id="formPelanggaran">
+            <div class="grid">
+              <div class="form-group">
+                <label>Tanggal *</label>
+                <input type="date" id="pelanggaranTanggal" required />
+              </div>
+              <div class="form-group">
+                <label>Kelas *</label>
+                <input type="text" id="pelanggaranKelas" required readonly />
+              </div>
+              <div class="form-group">
+                <label>NISN</label>
+                <input type="text" id="pelanggaranNisn" placeholder="Opsional" />
+              </div>
+              <div class="form-group">
+                <label>Nama Siswa *</label>
+                <input type="text" id="pelanggaranNama" required placeholder="Nama siswa" />
+              </div>
+              <div class="form-group">
+                <label>Jenis Pelanggaran *</label>
+                <input type="text" id="pelanggaranJenis" required placeholder="Contoh: Terlambat / Tidak memakai seragam" />
+              </div>
+              <div class="form-group">
+                <label>Poin Pelanggaran *</label>
+                <input type="number" id="pelanggaranPoin" min="1" required placeholder="Contoh: 5" />
+              </div>
+              <div class="form-group full">
+                <label>Tindak Lanjut / Pembinaan</label>
+                <input type="text" id="pelanggaranTindakLanjut" placeholder="Contoh: Teguran & pembinaan wali kelas" />
+              </div>
+            </div>
+            <button type="submit" class="btn" id="btnSimpanPelanggaran">Simpan Pelanggaran</button>
+            <div id="statusPelanggaran" class="status"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 id="judulTabelPelanggaran">Rekap Pelanggaran Siswa & Poin</h2>
+          <div id="totalPoinBox" class="summary-box">Total Poin Pelanggaran: 0</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Tanggal</th>
+                  <th>Kelas</th>
+                  <th>NISN</th>
+                  <th>Nama Siswa</th>
+                  <th>Jenis Pelanggaran</th>
+                  <th>Poin</th>
+                  <th>Tindak Lanjut</th>
+                </tr>
+              </thead>
+              <tbody id="tabelPelanggaranBody">
+                <tr><td colspan="8">Memuat data pelanggaran...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -217,6 +365,8 @@
     const ENDPOINT_SISWA = `${SUPABASE_URL}/rest/v1/data%20siswa`;
     const ENDPOINT_USER = `${SUPABASE_URL}/rest/v1/data_user`;
     const ENDPOINT_PRESENSI = `${SUPABASE_URL}/rest/v1/presensi`;
+    const ENDPOINT_PRESTASI = `${SUPABASE_URL}/rest/v1/prestasi`;
+    const ENDPOINT_PELANGGARAN = `${SUPABASE_URL}/rest/v1/pelanggaran`;
 
     const headers = {
       'apikey': API_KEY,
@@ -242,7 +392,10 @@
     const tabButtons = document.querySelectorAll('.tab-btn');
     const tabSiswa = document.getElementById('tab-siswa');
     const tabPresensi = document.getElementById('tab-presensi');
+    const tabPrestasi = document.getElementById('tab-prestasi');
+    const tabPelanggaran = document.getElementById('tab-pelanggaran');
 
+    // Elemen Data Siswa
     const cardInputSiswa = document.getElementById('cardInputSiswa');
     const judulTabelSiswa = document.getElementById('judulTabelSiswa');
     const formSiswa = document.getElementById('formSiswa');
@@ -251,6 +404,7 @@
     const statusSiswa = document.getElementById('statusSiswa');
     const tabelSiswaBody = document.getElementById('tabelSiswaBody');
 
+    // Elemen Presensi
     const cardInputPresensi = document.getElementById('cardInputPresensi');
     const judulTabelPresensi = document.getElementById('judulTabelPresensi');
     const formPresensi = document.getElementById('formPresensi');
@@ -260,9 +414,32 @@
     const statusPresensi = document.getElementById('statusPresensi');
     const tabelPresensiBody = document.getElementById('tabelPresensiBody');
 
-    function setTanggalHariIni() {
+    // Elemen Prestasi
+    const cardInputPrestasi = document.getElementById('cardInputPrestasi');
+    const judulTabelPrestasi = document.getElementById('judulTabelPrestasi');
+    const formPrestasi = document.getElementById('formPrestasi');
+    const prestasiTanggal = document.getElementById('prestasiTanggal');
+    const prestasiKelas = document.getElementById('prestasiKelas');
+    const btnSimpanPrestasi = document.getElementById('btnSimpanPrestasi');
+    const statusPrestasi = document.getElementById('statusPrestasi');
+    const tabelPrestasiBody = document.getElementById('tabelPrestasiBody');
+
+    // Elemen Pelanggaran
+    const cardInputPelanggaran = document.getElementById('cardInputPelanggaran');
+    const judulTabelPelanggaran = document.getElementById('judulTabelPelanggaran');
+    const formPelanggaran = document.getElementById('formPelanggaran');
+    const pelanggaranTanggal = document.getElementById('pelanggaranTanggal');
+    const pelanggaranKelas = document.getElementById('pelanggaranKelas');
+    const btnSimpanPelanggaran = document.getElementById('btnSimpanPelanggaran');
+    const statusPelanggaran = document.getElementById('statusPelanggaran');
+    const tabelPelanggaranBody = document.getElementById('tabelPelanggaranBody');
+    const totalPoinBox = document.getElementById('totalPoinBox');
+
+    function setTanggalDefault() {
       const today = new Date().toISOString().split('T')[0];
       if (!presensiTanggal.value) presensiTanggal.value = today;
+      if (!prestasiTanggal.value) prestasiTanggal.value = today;
+      if (!pelanggaranTanggal.value) pelanggaranTanggal.value = today;
     }
 
     function isAksesGlobal(role) {
@@ -276,9 +453,13 @@
       });
       tabSiswa.classList.toggle('hidden', namaTab !== 'siswa');
       tabPresensi.classList.toggle('hidden', namaTab !== 'presensi');
+      tabPrestasi.classList.toggle('hidden', namaTab !== 'prestasi');
+      tabPelanggaran.classList.toggle('hidden', namaTab !== 'pelanggaran');
 
       if (namaTab === 'siswa') muatDataSiswa();
       if (namaTab === 'presensi') muatPresensi();
+      if (namaTab === 'prestasi') muatPrestasi();
+      if (namaTab === 'pelanggaran') muatPelanggaran();
     }
 
     tabButtons.forEach(btn => {
@@ -289,7 +470,7 @@
       userAktif = user;
       panelLogin.classList.add('hidden');
       panelUtama.classList.remove('hidden');
-      setTanggalHariIni();
+      setTanggalDefault();
 
       const role = (user.role || '').toLowerCase().trim();
       const kelasWali = (user.kelas || '').trim();
@@ -301,26 +482,42 @@
         infoKelas.textContent = 'Semua Kelas';
         judulTabelSiswa.textContent = 'Daftar Data Siswa Tersimpan (Semua Kelas)';
         judulTabelPresensi.textContent = 'Rekap Presensi Siswa (Semua Kelas)';
+        judulTabelPrestasi.textContent = 'Daftar Prestasi Siswa (Semua Kelas)';
+        judulTabelPelanggaran.textContent = 'Rekap Pelanggaran Siswa & Poin (Semua Kelas)';
 
         cardInputSiswa.classList.add('hidden');
         cardInputPresensi.classList.add('hidden');
+        cardInputPrestasi.classList.add('hidden');
+        cardInputPelanggaran.classList.add('hidden');
 
         inputKelas.value = '';
         inputKelas.readOnly = false;
         presensiKelas.value = '';
         presensiKelas.readOnly = false;
+        prestasiKelas.value = '';
+        prestasiKelas.readOnly = false;
+        pelanggaranKelas.value = '';
+        pelanggaranKelas.readOnly = false;
       } else {
         infoKelas.textContent = kelasWali;
         judulTabelSiswa.textContent = `Daftar Data Siswa Tersimpan (Kelas ${kelasWali})`;
         judulTabelPresensi.textContent = `Rekap Presensi Siswa (Kelas ${kelasWali})`;
+        judulTabelPrestasi.textContent = `Daftar Prestasi Siswa (Kelas ${kelasWali})`;
+        judulTabelPelanggaran.textContent = `Rekap Pelanggaran Siswa & Poin (Kelas ${kelasWali})`;
 
         cardInputSiswa.classList.remove('hidden');
         cardInputPresensi.classList.remove('hidden');
+        cardInputPrestasi.classList.remove('hidden');
+        cardInputPelanggaran.classList.remove('hidden');
 
         inputKelas.value = kelasWali;
         inputKelas.readOnly = true;
         presensiKelas.value = kelasWali;
         presensiKelas.readOnly = true;
+        prestasiKelas.value = kelasWali;
+        prestasiKelas.readOnly = true;
+        pelanggaranKelas.value = kelasWali;
+        pelanggaranKelas.readOnly = true;
       }
 
       pilihTab('siswa');
@@ -366,8 +563,12 @@
       formLogin.reset();
       formSiswa.reset();
       formPresensi.reset();
+      formPrestasi.reset();
+      formPelanggaran.reset();
       statusSiswa.textContent = '';
       statusPresensi.textContent = '';
+      statusPrestasi.textContent = '';
+      statusPelanggaran.textContent = '';
       panelUtama.classList.add('hidden');
       panelLogin.classList.remove('hidden');
     });
@@ -551,7 +752,7 @@
         statusPresensi.textContent = 'Berhasil! Presensi siswa tersimpan.';
         statusPresensi.className = 'status success';
         formPresensi.reset();
-        setTanggalHariIni();
+        setTanggalDefault();
         if (!isAksesGlobal(role) && kelasWali) {
           presensiKelas.value = kelasWali;
         }
@@ -561,6 +762,208 @@
         btnSimpanPresensi.textContent = 'Simpan Presensi';
         statusPresensi.textContent = `Gagal jaringan: ${err.message}`;
         statusPresensi.className = 'status error';
+      }
+    });
+
+    async function muatPrestasi() {
+      if (!userAktif) return;
+      tabelPrestasiBody.innerHTML = '<tr><td colspan="9">Memuat data prestasi...</td></tr>';
+
+      const role = (userAktif.role || '').toLowerCase().trim();
+      const kelasWali = (userAktif.kelas || '').trim();
+
+      let url = `${ENDPOINT_PRESTASI}?select=*&order=id.desc`;
+      if (!isAksesGlobal(role) && kelasWali) {
+        url += `&kelas=eq.${encodeURIComponent(kelasWali)}`;
+      }
+
+      try {
+        const res = await fetch(url, { headers });
+        const text = await res.text();
+        if (!res.ok) {
+          tabelPrestasiBody.innerHTML = `<tr><td colspan="9" class="error">Error muat prestasi (${res.status}): ${text}</td></tr>`;
+          return;
+        }
+        const data = JSON.parse(text);
+        if (!data.length) {
+          tabelPrestasiBody.innerHTML = '<tr><td colspan="9">Belum ada data prestasi untuk kelas ini.</td></tr>';
+          return;
+        }
+        tabelPrestasiBody.innerHTML = data.map((row, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${row.tanggal || '-'}</td>
+            <td>${row.kelas || '-'}</td>
+            <td>${row.nisn || '-'}</td>
+            <td>${row.nama_siswa || '-'}</td>
+            <td>${row.jenis_prestasi || '-'}</td>
+            <td>${row.tingkat || '-'}</td>
+            <td>${row.nama_kegiatan || '-'}</td>
+            <td>${row.juara_atau_capaian || '-'}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tabelPrestasiBody.innerHTML = `<tr><td colspan="9" class="error">Gagal koneksi: ${err.message}</td></tr>`;
+      }
+    }
+
+    formPrestasi.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!userAktif) return;
+
+      const role = (userAktif.role || '').toLowerCase().trim();
+      const kelasWali = (userAktif.kelas || '').trim();
+      const kelasFinal = (!isAksesGlobal(role) && kelasWali) ? kelasWali : prestasiKelas.value.trim();
+
+      btnSimpanPrestasi.disabled = true;
+      btnSimpanPrestasi.textContent = 'Menyimpan...';
+      statusPrestasi.textContent = '';
+      statusPrestasi.className = 'status';
+
+      const payload = {
+        tanggal: prestasiTanggal.value,
+        kelas: kelasFinal,
+        nisn: document.getElementById('prestasiNisn').value.trim() || null,
+        nama_siswa: document.getElementById('prestasiNama').value.trim(),
+        jenis_prestasi: document.getElementById('prestasiJenis').value,
+        tingkat: document.getElementById('prestasiTingkat').value || null,
+        nama_kegiatan: document.getElementById('prestasiKegiatan').value.trim(),
+        juara_atau_capaian: document.getElementById('prestasiJuara').value.trim(),
+        diinput_oleh: userAktif.email
+      };
+
+      try {
+        const res = await fetch(ENDPOINT_PRESTASI, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        btnSimpanPrestasi.disabled = false;
+        btnSimpanPrestasi.textContent = 'Simpan Prestasi';
+
+        if (!res.ok) {
+          statusPrestasi.textContent = `Gagal (${res.status}): ${text}`;
+          statusPrestasi.className = 'status error';
+          return;
+        }
+
+        statusPrestasi.textContent = 'Berhasil! Prestasi siswa tersimpan.';
+        statusPrestasi.className = 'status success';
+        formPrestasi.reset();
+        setTanggalDefault();
+        if (!isAksesGlobal(role) && kelasWali) {
+          prestasiKelas.value = kelasWali;
+        }
+        muatPrestasi();
+      } catch (err) {
+        btnSimpanPrestasi.disabled = false;
+        btnSimpanPrestasi.textContent = 'Simpan Prestasi';
+        statusPrestasi.textContent = `Gagal jaringan: ${err.message}`;
+        statusPrestasi.className = 'status error';
+      }
+    });
+
+    async function muatPelanggaran() {
+      if (!userAktif) return;
+      tabelPelanggaranBody.innerHTML = '<tr><td colspan="8">Memuat data pelanggaran...</td></tr>';
+      totalPoinBox.textContent = 'Total Poin Pelanggaran: 0';
+
+      const role = (userAktif.role || '').toLowerCase().trim();
+      const kelasWali = (userAktif.kelas || '').trim();
+
+      let url = `${ENDPOINT_PELANGGARAN}?select=*&order=id.desc`;
+      if (!isAksesGlobal(role) && kelasWali) {
+        url += `&kelas=eq.${encodeURIComponent(kelasWali)}`;
+      }
+
+      try {
+        const res = await fetch(url, { headers });
+        const text = await res.text();
+        if (!res.ok) {
+          tabelPelanggaranBody.innerHTML = `<tr><td colspan="8" class="error">Error muat pelanggaran (${res.status}): ${text}</td></tr>`;
+          return;
+        }
+        const data = JSON.parse(text);
+        if (!data.length) {
+          tabelPelanggaranBody.innerHTML = '<tr><td colspan="8">Belum ada data pelanggaran untuk kelas ini.</td></tr>';
+          totalPoinBox.textContent = 'Total Poin Pelanggaran: 0';
+          return;
+        }
+
+        const totalPoin = data.reduce((sum, item) => sum + (Number(item.poin) || 0), 0);
+        totalPoinBox.textContent = `Total Poin Pelanggaran: ${totalPoin}`;
+
+        tabelPelanggaranBody.innerHTML = data.map((row, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${row.tanggal || '-'}</td>
+            <td>${row.kelas || '-'}</td>
+            <td>${row.nisn || '-'}</td>
+            <td>${row.nama_siswa || '-'}</td>
+            <td>${row.jenis_pelanggaran || '-'}</td>
+            <td><strong>${row.poin ?? 0}</strong></td>
+            <td>${row.tindak_lanjut || '-'}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tabelPelanggaranBody.innerHTML = `<tr><td colspan="8" class="error">Gagal koneksi: ${err.message}</td></tr>`;
+      }
+    }
+
+    formPelanggaran.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!userAktif) return;
+
+      const role = (userAktif.role || '').toLowerCase().trim();
+      const kelasWali = (userAktif.kelas || '').trim();
+      const kelasFinal = (!isAksesGlobal(role) && kelasWali) ? kelasWali : pelanggaranKelas.value.trim();
+
+      btnSimpanPelanggaran.disabled = true;
+      btnSimpanPelanggaran.textContent = 'Menyimpan...';
+      statusPelanggaran.textContent = '';
+      statusPelanggaran.className = 'status';
+
+      const payload = {
+        tanggal: pelanggaranTanggal.value,
+        kelas: kelasFinal,
+        nisn: document.getElementById('pelanggaranNisn').value.trim() || null,
+        nama_siswa: document.getElementById('pelanggaranNama').value.trim(),
+        jenis_pelanggaran: document.getElementById('pelanggaranJenis').value.trim(),
+        poin: Number(document.getElementById('pelanggaranPoin').value) || 0,
+        tindak_lanjut: document.getElementById('pelanggaranTindakLanjut').value.trim() || null,
+        diinput_oleh: userAktif.email
+      };
+
+      try {
+        const res = await fetch(ENDPOINT_PELANGGARAN, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        btnSimpanPelanggaran.disabled = false;
+        btnSimpanPelanggaran.textContent = 'Simpan Pelanggaran';
+
+        if (!res.ok) {
+          statusPelanggaran.textContent = `Gagal (${res.status}): ${text}`;
+          statusPelanggaran.className = 'status error';
+          return;
+        }
+
+        statusPelanggaran.textContent = 'Berhasil! Pelanggaran siswa tersimpan.';
+        statusPelanggaran.className = 'status success';
+        formPelanggaran.reset();
+        setTanggalDefault();
+        if (!isAksesGlobal(role) && kelasWali) {
+          pelanggaranKelas.value = kelasWali;
+        }
+        muatPelanggaran();
+      } catch (err) {
+        btnSimpanPelanggaran.disabled = false;
+        btnSimpanPelanggaran.textContent = 'Simpan Pelanggaran';
+        statusPelanggaran.textContent = `Gagal jaringan: ${err.message}`;
+        statusPelanggaran.className = 'status error';
       }
     });
   </script>
