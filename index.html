@@ -223,15 +223,37 @@
       </div>
     </div>
 
-    <!-- TAB LAINNYA -->
+    <!-- TAB DATA SISWA -->
     <div id="tab-siswa" class="tab-content hidden">
       <div class="card">
-        <h2>Data Siswa</h2>
+        <h2>Tambah Nama Siswa</h2>
+        <form id="formTambahSiswa">
+          <div class="grid-form">
+            <div>
+              <label for="inputNisnSiswa">NISN</label>
+              <input type="text" id="inputNisnSiswa" placeholder="Contoh: 0012345678" />
+            </div>
+            <div>
+              <label for="inputNamaSiswa">Nama Siswa *</label>
+              <input type="text" id="inputNamaSiswa" required placeholder="Masukkan nama lengkap siswa" />
+            </div>
+            <div>
+              <label for="inputKelasSiswa">Kelas *</label>
+              <input type="text" id="inputKelasSiswa" readonly />
+            </div>
+          </div>
+          <button type="submit" class="btn-simpan" id="btnTambahSiswa">Tambah Siswa</button>
+          <div id="siswaMsg" class="msg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 id="judulDaftarSiswa">Daftar Data Siswa</h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>No</th>
+                <th style="width:46px;">No</th>
                 <th>NISN</th>
                 <th>Nama Siswa</th>
                 <th>Kelas</th>
@@ -273,7 +295,6 @@
 
     let currentUser = null;
     let siswaKelas = [];
-    // stateAbsen[key]: { kode: 'H'|'S'|'I'|'A', ket: string }
     let stateAbsen = {};
 
     const panelLogin = document.getElementById('panelLogin');
@@ -284,6 +305,13 @@
     const btnKeluar = document.getElementById('btnKeluar');
     const absTanggal = document.getElementById('absTanggal');
     const absKelas = document.getElementById('absKelas');
+    const inputNisnSiswa = document.getElementById('inputNisnSiswa');
+    const inputNamaSiswa = document.getElementById('inputNamaSiswa');
+    const inputKelasSiswa = document.getElementById('inputKelasSiswa');
+    const formTambahSiswa = document.getElementById('formTambahSiswa');
+    const btnTambahSiswa = document.getElementById('btnTambahSiswa');
+    const siswaMsg = document.getElementById('siswaMsg');
+    const judulDaftarSiswa = document.getElementById('judulDaftarSiswa');
     const judulRekapAbsensi = document.getElementById('judulRekapAbsensi');
     const tbodyAbsensi = document.getElementById('tbodyAbsensi');
     const tbodyDataSiswa = document.getElementById('tbodyDataSiswa');
@@ -297,7 +325,6 @@
     }
     absTanggal.value = todayLocal();
 
-    // Navigasi tab
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -307,7 +334,6 @@
       });
     });
 
-    // Cek sesi tersimpan
     const saved = localStorage.getItem('alkautsar_session');
     if (saved) {
       try {
@@ -360,17 +386,17 @@
         const res = await fetch(`${SUPABASE_URL}/rest/v1/${tbl}?select=*`, { headers });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data)) return data;
+          if (Array.isArray(data)) return { rows: data, table: tbl };
         }
       }
-      return [];
+      return { rows: [], table: 'data%20siswa' };
     }
 
     function getNama(s) {
       return (s.nama_siswa || s.nama_lengkap || s.nama || s.Nama || '').toString().trim();
     }
     function getNisn(s) {
-      return (s.nisn || s.nis || s.id || '-').toString().trim();
+      return (s.nisn || s.nis || '-').toString().trim();
     }
     function getKelas(s) {
       return (s.kelas || s.Kelas || s.rombel || '').toString().trim();
@@ -389,10 +415,16 @@
 
       barUser.innerHTML = `<strong>${nama}</strong> (${role}) — Kelas: <strong>${kelas}</strong>`;
       absKelas.value = kelas;
+      inputKelasSiswa.value = kelas;
       judulRekapAbsensi.textContent = `Rekap Absensi Siswa (Kelas ${kelas})`;
+      judulDaftarSiswa.textContent = `Daftar Data Siswa (Kelas ${kelas})`;
 
-      const semuaSiswa = await ambilSiswa();
-      siswaKelas = semuaSiswa
+      await muatUlangSiswaKelas(kelas);
+    }
+
+    async function muatUlangSiswaKelas(kelas) {
+      const { rows } = await ambilSiswa();
+      siswaKelas = rows
         .filter((s) => getKelas(s).toLowerCase() === kelas.toLowerCase())
         .sort((a, b) => getNama(a).localeCompare(getNama(b), 'id'));
 
@@ -400,9 +432,54 @@
       await muatAbsensiTanggal();
     }
 
+    formTambahSiswa.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nisn = inputNisnSiswa.value.trim();
+      const namaSiswa = inputNamaSiswa.value.trim();
+      const kelas = inputKelasSiswa.value.trim();
+
+      if (!namaSiswa) return;
+
+      btnTambahSiswa.disabled = true;
+      siswaMsg.textContent = 'Menyimpan data siswa...';
+      siswaMsg.className = 'msg';
+
+      try {
+        const { table } = await ambilSiswa();
+        const payload = {
+          nama_siswa: namaSiswa,
+          kelas
+        };
+        if (nisn) payload.nisn = nisn;
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          siswaMsg.textContent = `Gagal menambah siswa (${res.status}): ${errText}`;
+          siswaMsg.className = 'msg err';
+        } else {
+          inputNisnSiswa.value = '';
+          inputNamaSiswa.value = '';
+          siswaMsg.textContent = `Siswa "${namaSiswa}" berhasil ditambahkan ke Kelas ${kelas}.`;
+          siswaMsg.className = 'msg ok';
+          await muatUlangSiswaKelas(kelas);
+        }
+      } catch (err) {
+        siswaMsg.textContent = `Gagal menambah siswa: ${err.message}`;
+        siswaMsg.className = 'msg err';
+      } finally {
+        btnTambahSiswa.disabled = false;
+      }
+    });
+
     function renderTabDataSiswa(list) {
       if (!list.length) {
-        tbodyDataSiswa.innerHTML = '<tr><td colspan="4">Belum ada data siswa untuk kelas ini.</td></tr>';
+        tbodyDataSiswa.innerHTML = '<tr><td colspan="4">Belum ada data siswa untuk kelas ini. Silakan tambah melalui form di atas.</td></tr>';
         return;
       }
       tbodyDataSiswa.innerHTML = list.map((s, i) => `
