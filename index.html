@@ -1,12 +1,258 @@
-<div class="nav-tabs">
-  <button type="button" class="tab-btn" data-tab="siswa">Data Siswa</button>
-  <button type="button" class="tab-btn active" data-tab="absensi">Absensi Siswa</button>
-  <button type="button" class="tab-btn" data-tab="prestasi">Prestasi Siswa</button>
-  <button type="button" class="tab-btn" data-tab="pelanggaran">Pelanggaran &amp; Poin</button>
-</div>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Guru — MI Al Kautsar Banyuroto</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 20px; background: #f4f7f6; color: #1f2937; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .header-box {
+      background: #e8f5e9;
+      border: 1px solid #c8e6c9;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      font-size: 15px;
+    }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1.5px solid #167c3c;
+      background: #fff;
+      color: #167c3c;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .tab-btn.active { background: #167c3c; color: #fff; }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+    }
+    h2 { margin-top: 0; margin-bottom: 20px; font-size: 22px; color: #1e293b; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 13.5px; font-weight: 600; color: #334155; }
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    input[readonly] { background: #f1f5f9; font-weight: 600; }
+    .btn-simpan {
+      background: #167c3c;
+      color: #fff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-simpan:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg { margin-top: 12px; font-size: 14px; font-weight: 600; }
+    .msg.ok { color: #167c3c; }
+    .msg.err { color: #dc2626; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+    th, td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; }
+    th { background: #f8fafc; color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-box">
+      <strong>Fisti Sucia Ningrum</strong> (wali_kelas) — Kelas: <strong>1A</strong>
+    </div>
 
-<div class="card">
-  <h2>Input Absensi Siswa</h2>
-  ...
-  <button type="submit" class="btn-simpan" id="btnSimpanAbsensi">Simpan Absensi</button>
-</div>
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn">Data Siswa</button>
+      <button type="button" class="tab-btn active">Absensi Siswa</button>
+      <button type="button" class="tab-btn">Prestasi Siswa</button>
+      <button type="button" class="tab-btn">Pelanggaran &amp; Poin</button>
+    </div>
+
+    <div class="card">
+      <h2>Input Absensi Siswa</h2>
+      <form id="formAbsensi">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="absTanggal">Tanggal *</label>
+            <input type="date" id="absTanggal" required />
+          </div>
+          <div class="form-group">
+            <label for="absKelas">Kelas *</label>
+            <input type="text" id="absKelas" value="1A" readonly required />
+          </div>
+          <div class="form-group">
+            <label for="absNisn">NISN</label>
+            <input type="text" id="absNisn" placeholder="Opsional" />
+          </div>
+          <div class="form-group">
+            <label for="absNama">Nama Siswa *</label>
+            <input type="text" id="absNama" placeholder="Ketik nama siswa" required />
+          </div>
+          <div class="form-group">
+            <label for="absStatus">Status Kehadiran *</label>
+            <select id="absStatus" required>
+              <option value="">-- Pilih --</option>
+              <option value="Hadir">Hadir</option>
+              <option value="Sakit">Sakit</option>
+              <option value="Izin">Izin</option>
+              <option value="Alfa">Alfa</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="absKeterangan">Keterangan</label>
+            <input type="text" id="absKeterangan" placeholder="Contoh: Demam / surat izin" />
+          </div>
+        </div>
+        <button type="submit" class="btn-simpan" id="btnSimpanAbsensi">Simpan Absensi</button>
+        <div id="absMsg" class="msg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Riwayat Absensi Siswa</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Tanggal</th>
+            <th>Kelas</th>
+            <th>NISN</th>
+            <th>Nama Siswa</th>
+            <th>Status</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyAbsensi">
+          <tr><td colspan="7">Memuat data absensi...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://fohkzsjuhnvqyqouotir.supabase.co';
+    // GANTI tulisan di bawah dengan anon public key Supabase Anda (dari Settings -> API -> anon public)
+    const SUPABASE_ANON_KEY = 'TEMPEL_ANON_PUBLIC_KEY_SUPABASE_ANDA_DI_SINI';
+
+    const headers = {
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+
+    const formAbsensi = document.getElementById('formAbsensi');
+    const absTanggal = document.getElementById('absTanggal');
+    const absKelas = document.getElementById('absKelas');
+    const absNisn = document.getElementById('absNisn');
+    const absNama = document.getElementById('absNama');
+    const absStatus = document.getElementById('absStatus');
+    const absKeterangan = document.getElementById('absKeterangan');
+    const btnSimpanAbsensi = document.getElementById('btnSimpanAbsensi');
+    const absMsg = document.getElementById('absMsg');
+    const tbodyAbsensi = document.getElementById('tbodyAbsensi');
+
+    absTanggal.valueAsDate = new Date();
+
+    async function muatDataAbsensi(kelas) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/absensi?select=*&order=id.desc`, { headers });
+        if (!res.ok) {
+          tbodyAbsensi.innerHTML = '<tr><td colspan="7">Belum ada data absensi.</td></tr>';
+          return;
+        }
+        const rows = await res.json();
+        const filtered = kelas
+          ? rows.filter((r) => !r.kelas || r.kelas.toString().trim().toLowerCase() === kelas.toLowerCase())
+          : rows;
+
+        if (!filtered.length) {
+          tbodyAbsensi.innerHTML = '<tr><td colspan="7">Belum ada data absensi.</td></tr>';
+          return;
+        }
+
+        tbodyAbsensi.innerHTML = filtered.map((r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.tanggal || '-'}</td>
+            <td>${r.kelas || absKelas.value || '-'}</td>
+            <td>${r.nisn || '-'}</td>
+            <td>${r.nama_siswa || '-'}</td>
+            <td>${r.status || r.keterangan || '-'}</td>
+            <td>${r.keterangan || '-'}</td>
+          </tr>
+        `).join('');
+      } catch (_) {
+        tbodyAbsensi.innerHTML = '<tr><td colspan="7">Belum ada data absensi.</td></tr>';
+      }
+    }
+
+    formAbsensi.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const tanggal = absTanggal.value;
+      const kelas = absKelas.value.trim();
+      const nama_siswa = absNama.value.trim();
+      const status = absStatus.value;
+      const ketInput = absKeterangan.value.trim();
+      const gabunganKet = ketInput ? `${status} - ${ketInput}` : status;
+
+      if (!tanggal || !nama_siswa || !status) return;
+
+      btnSimpanAbsensi.disabled = true;
+      absMsg.textContent = 'Menyimpan absensi...';
+      absMsg.className = 'msg';
+
+      try {
+        const payload = {
+          tanggal,
+          nama_siswa,
+          keterangan: gabunganKet
+        };
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/absensi`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errTxt = await res.text();
+          absMsg.textContent = `Gagal simpan (${res.status}): ${errTxt}`;
+          absMsg.className = 'msg err';
+        } else {
+          absNisn.value = '';
+          absNama.value = '';
+          absStatus.value = '';
+          absKeterangan.value = '';
+          absMsg.textContent = 'Absensi berhasil disimpan.';
+          absMsg.className = 'msg ok';
+          await muatDataAbsensi(kelas);
+        }
+      } catch (err) {
+        absMsg.textContent = `Error: ${err.message}`;
+        absMsg.className = 'msg err';
+      } finally {
+        btnSimpanAbsensi.disabled = false;
+      }
+    });
+
+    muatDataAbsensi(absKelas.value.trim());
+  </script>
+</body>
+</html>
