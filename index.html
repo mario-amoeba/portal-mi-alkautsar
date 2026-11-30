@@ -1,82 +1,12 @@
-async function muatDataAbsensi(kelas) {
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/absensi?select=*&order=id.desc`, { headers });
-    if (!res.ok) {
-      tbodyAbsensi.innerHTML = '<tr><td colspan="7">Belum ada data absensi.</td></tr>';
-      return;
-    }
-    const rows = await res.json();
-    const filtered = kelas
-      ? rows.filter((r) => !r.kelas || r.kelas.toString().trim().toLowerCase() === kelas.toLowerCase())
-      : rows;
+<div class="nav-tabs">
+  <button type="button" class="tab-btn" data-tab="siswa">Data Siswa</button>
+  <button type="button" class="tab-btn active" data-tab="absensi">Absensi Siswa</button>
+  <button type="button" class="tab-btn" data-tab="prestasi">Prestasi Siswa</button>
+  <button type="button" class="tab-btn" data-tab="pelanggaran">Pelanggaran &amp; Poin</button>
+</div>
 
-    if (!filtered.length) {
-      tbodyAbsensi.innerHTML = '<tr><td colspan="7">Belum ada data absensi.</td></tr>';
-      return;
-    }
-
-    tbodyAbsensi.innerHTML = filtered.map((r, i) => `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${r.tanggal || '-'}</td>
-        <td>${r.kelas || absKelas.value || '-'}</td>
-        <td>${r.nisn || '-'}</td>
-        <td>${r.nama_siswa || '-'}</td>
-        <td>${r.status || r.keterangan || '-'}</td>
-        <td>${r.keterangan || '-'}</td>
-      </tr>
-    `).join('');
-  } catch (_) {
-    tbodyAbsensi.innerHTML = '<tr><td colspan="7">Belum ada data absensi.</td></tr>';
-  }
-}
-
-formAbsensi.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const tanggal = absTanggal.value;
-  const kelas = absKelas.value.trim();
-  const nisn = absNisn.value.trim();
-  const nama_siswa = absNama.value.trim();
-  const status = absStatus.value;
-  const ketInput = absKeterangan.value.trim();
-  const gabunganKet = ketInput ? `${status} - ${ketInput}` : status;
-
-  if (!tanggal || !nama_siswa || !status) return;
-
-  btnSimpanAbsensi.disabled = true;
-  absMsg.textContent = 'Menyimpan absensi...';
-  absMsg.className = 'msg';
-
-  try {
-    const payload = {
-      tanggal,
-      nama_siswa,
-      keterangan: gabunganKet
-    };
-
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/absensi`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload)
-    });
-
-    if (!res.ok) {
-      const errTxt = await res.text();
-      absMsg.textContent = `Gagal simpan (${res.status}): ${errTxt}`;
-      absMsg.className = 'msg err';
-    } else {
-      absNisn.value = '';
-      absNama.value = '';
-      absStatus.value = '';
-      absKeterangan.value = '';
-      absMsg.textContent = 'Absensi berhasil disimpan.';
-      absMsg.className = 'msg ok';
-      await muatDataAbsensi(kelas);
-    }
-  } catch (err) {
-    absMsg.textContent = `Error: ${err.message}`;
-    absMsg.className = 'msg err';
-  } finally {
-    btnSimpanAbsensi.disabled = false;
-  }
-});
+<div class="card">
+  <h2>Input Absensi Siswa</h2>
+  ...
+  <button type="submit" class="btn-simpan" id="btnSimpanAbsensi">Simpan Absensi</button>
+</div>
