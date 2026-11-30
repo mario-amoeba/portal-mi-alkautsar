@@ -3,11 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Guru — MI Al Kautsar Banyuroto</title>
+  <title>Portal Data Siswa &amp; Kamad — MI Al Kautsar Banyuroto</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { margin: 0; padding: 20px; background: #f4f7f6; color: #1f2937; }
-    .container { max-width: 980px; margin: 0 auto; }
+    body { margin: 0; padding: 0; background: #f4f7f6; color: #1f2937; }
+    .top-banner {
+      background: #167c3c;
+      color: #fff;
+      padding: 16px 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .top-banner h1 { margin: 0; font-size: 22px; }
+    .top-banner p { margin: 4px 0 0; font-size: 14px; opacity: 0.95; }
+    .container { max-width: 1040px; margin: 0 auto 36px; padding: 0 16px; }
     .header-box {
       background: #e8f5e9;
       border: 1px solid #c8e6c9;
@@ -15,7 +24,21 @@
       padding: 14px 18px;
       margin-bottom: 18px;
       font-size: 15px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
+    .role-switcher { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .role-switcher select, .role-switcher button {
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid #94a3b8;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-keluar { background: #334155; color: #fff; border: none; font-weight: 600; }
     .nav-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
     .tab-btn {
       padding: 10px 18px;
@@ -31,16 +54,17 @@
     .card {
       background: #fff;
       border-radius: 12px;
-      padding: 24px;
+      padding: 22px 24px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.05);
       margin-bottom: 20px;
     }
-    h2 { margin-top: 0; margin-bottom: 20px; font-size: 22px; color: #1e293b; }
+    h2 { margin-top: 0; margin-bottom: 16px; font-size: 20px; color: #1e293b; }
+    h3 { margin: 18px 0 10px; font-size: 16px; color: #167c3c; }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
     }
     .form-group { display: flex; flex-direction: column; gap: 6px; }
     label { font-size: 13.5px; font-weight: 600; color: #334155; }
@@ -63,28 +87,128 @@
       cursor: pointer;
     }
     .btn-simpan:disabled { opacity: 0.6; cursor: not-allowed; }
-    .msg { margin-top: 12px; font-size: 14px; font-weight: 600; }
+    .msg { margin-top: 10px; font-size: 14px; font-weight: 600; }
     .msg.ok { color: #167c3c; }
     .msg.err { color: #dc2626; }
-    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
-    th, td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; }
-    th { background: #f8fafc; color: #334155; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+    th, td { border: 1px solid #e2e8f0; padding: 9px 11px; text-align: left; }
+    th { background: #eaf6ee; color: #1e293b; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-box .num { font-size: 22px; font-weight: 700; color: #167c3c; }
+    .stat-box .lbl { font-size: 12.5px; color: #475569; margin-top: 2px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
+  <div class="top-banner">
+    <h1>Portal Data Siswa</h1>
+    <p>MI Al Kautsar Banyuroto</p>
+  </div>
+
   <div class="container">
     <div class="header-box">
-      <strong>Fisti Sucia Ningrum</strong> (wali_kelas) — Kelas: <strong>1A</strong>
+      <div id="infoPengguna">
+        <strong>Admin Madrasah</strong> (<span id="labelRole">admin</span>) — Kelas: <strong id="labelKelas">Semua Kelas</strong>
+      </div>
+      <div class="role-switcher">
+        <label for="pilihPeran" style="margin:0;">Mode Tampilan:</label>
+        <select id="pilihPeran">
+          <option value="admin">Admin Madrasah (admin)</option>
+          <option value="kamad">Kepala Madrasah (kamad)</option>
+          <option value="wali_kelas">Wali Kelas 1A (wali_kelas)</option>
+        </select>
+        <button type="button" class="btn-keluar" id="btnRefreshSemua">Muat Ulang</button>
+      </div>
     </div>
 
     <div class="nav-tabs">
-      <button type="button" class="tab-btn">Data Siswa</button>
-      <button type="button" class="tab-btn active">Absensi Siswa</button>
-      <button type="button" class="tab-btn">Prestasi Siswa</button>
-      <button type="button" class="tab-btn">Pelanggaran &amp; Poin</button>
+      <button type="button" class="tab-btn" data-tab="siswa">Data Siswa</button>
+      <button type="button" class="tab-btn active" data-tab="absensi">Absensi Siswa</button>
+      <button type="button" class="tab-btn" data-tab="prestasi">Prestasi Siswa</button>
+      <button type="button" class="tab-btn" data-tab="pelanggaran">Pelanggaran &amp; Poin</button>
+      <button type="button" class="tab-btn hidden" id="tabKamad" data-tab="kamad">Monitoring Kamad</button>
     </div>
 
-    <div class="card">
+    <!-- PANEL KAMAD (MUNCUL OTOMATIS SAAT ROLE = kamad ATAU KLIK TAB MONITORING KAMAD) -->
+    <div class="card hidden" id="panelKamad">
+      <h2>Ringkasan &amp; Monitoring Data Madrasah (Khusus Kamad)</h2>
+      <div class="summary-grid" id="kamadSummary">
+        <div class="stat-box"><div class="num" id="statSiswa">-</div><div class="lbl">Total Siswa (`data siswa`)</div></div>
+        <div class="stat-box"><div class="num" id="statAbsensi">-</div><div class="lbl">Catatan Absensi (`absensi`)</div></div>
+        <div class="stat-box"><div class="num" id="statPrestasi">-</div><div class="lbl">Prestasi (`prestasi` / `data_prestasi`)</div></div>
+        <div class="stat-box"><div class="num" id="statPelanggaran">-</div><div class="lbl">Pelanggaran (`pelanggaran` / `data_pelanggaran`)</div></div>
+        <div class="stat-box"><div class="num" id="statJadwal">-</div><div class="lbl">Jadwal (`data_jadwal`)</div></div>
+        <div class="stat-box"><div class="num" id="statEkskul">-</div><div class="lbl">Ekstrakurikuler (`data_ekstrakurikuler`)</div></div>
+      </div>
+
+      <h3>1. Rekap Absensi Terbaru (`absensi`)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>No</th><th>Tanggal</th><th>Kelas</th><th>NISN</th><th>Nama Siswa</th><th>Status / Keterangan</th></tr>
+          </thead>
+          <tbody id="kamadTbodyAbsensi"><tr><td colspan="6">Memuat...</td></tr></tbody>
+        </table>
+      </div>
+
+      <h3>2. Data Jadwal &amp; Ekstrakurikuler</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Sumber Tabel</th><th>Ringkasan Data</th></tr>
+          </thead>
+          <tbody id="kamadTbodyTambahan"><tr><td colspan="2">Memuat...</td></tr></tbody>
+        </table>
+      </div>
+
+      <h3>3. Pengumuman &amp; Dokumen Terbaru</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Sumber Tabel</th><th>Judul / Isi / Keterangan</th></tr>
+          </thead>
+          <tbody id="kamadTbodyInfo"><tr><td colspan="2">Memuat...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB DATA SISWA -->
+    <div class="card hidden" id="panelSiswa">
+      <h2>Daftar Data Siswa Tersimpan</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>NISN</th>
+              <th>Nama Siswa</th>
+              <th>Jenis Kelamin</th>
+              <th>Tempat Lahir</th>
+              <th>Tanggal Lahir</th>
+              <th>Alamat</th>
+              <th>Kelas</th>
+              <th>Tahun Masuk</th>
+            </tr>
+          </thead>
+          <tbody id="tbodySiswa"><tr><td colspan="9">Memuat data siswa...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB ABSENSI SISWA -->
+    <div class="card" id="panelAbsensi">
       <h2>Input Absensi Siswa</h2>
       <form id="formAbsensi">
         <div class="form-grid">
@@ -94,7 +218,7 @@
           </div>
           <div class="form-group">
             <label for="absKelas">Kelas *</label>
-            <input type="text" id="absKelas" value="1A" readonly required />
+            <input type="text" id="absKelas" value="1A" required />
           </div>
           <div class="form-group">
             <label for="absNisn">NISN</label>
@@ -122,32 +246,52 @@
         <button type="submit" class="btn-simpan" id="btnSimpanAbsensi">Simpan Absensi</button>
         <div id="absMsg" class="msg"></div>
       </form>
+
+      <h3 style="margin-top:24px;">Riwayat Absensi Siswa</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Tanggal</th>
+              <th>Kelas</th>
+              <th>NISN</th>
+              <th>Nama Siswa</th>
+              <th>Status</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyAbsensi"><tr><td colspan="7">Memuat data absensi...</td></tr></tbody>
+        </table>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>Riwayat Absensi Siswa</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>No</th>
-            <th>Tanggal</th>
-            <th>Kelas</th>
-            <th>NISN</th>
-            <th>Nama Siswa</th>
-            <th>Status</th>
-            <th>Keterangan</th>
-          </tr>
-        </thead>
-        <tbody id="tbodyAbsensi">
-          <tr><td colspan="7">Memuat data absensi...</td></tr>
-        </tbody>
-      </table>
+    <!-- TAB PRESTASI -->
+    <div class="card hidden" id="panelPrestasi">
+      <h2>Data Prestasi Siswa</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No</th><th>Data Prestasi</th></tr></thead>
+          <tbody id="tbodyPrestasi"><tr><td colspan="2">Memuat data prestasi...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB PELANGGARAN -->
+    <div class="card hidden" id="panelPelanggaran">
+      <h2>Data Pelanggaran &amp; Poin</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No</th><th>Data Pelanggaran</th></tr></thead>
+          <tbody id="tbodyPelanggaran"><tr><td colspan="2">Memuat data pelanggaran...</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <script>
     const SUPABASE_URL = 'https://fohkzsjuhnvqyqouotir.supabase.co';
-    // GANTI tulisan di bawah dengan anon public key Supabase Anda (dari Settings -> API -> anon public)
+    // GANTI dengan anon public key Supabase Anda dari Settings -> API -> anon public
     const SUPABASE_ANON_KEY = 'TEMPEL_ANON_PUBLIC_KEY_SUPABASE_ANDA_DI_SINI';
 
     const headers = {
@@ -156,6 +300,17 @@
       'Content-Type': 'application/json',
       'Prefer': 'return=representation'
     };
+
+    let currentRole = 'admin';
+
+    const pilihPeran = document.getElementById('pilihPeran');
+    const infoPengguna = document.getElementById('infoPengguna');
+    const tabKamad = document.getElementById('tabKamad');
+    const panelKamad = document.getElementById('panelKamad');
+    const panelSiswa = document.getElementById('panelSiswa');
+    const panelAbsensi = document.getElementById('panelAbsensi');
+    const panelPrestasi = document.getElementById('panelPrestasi');
+    const panelPelanggaran = document.getElementById('panelPelanggaran');
 
     const formAbsensi = document.getElementById('formAbsensi');
     const absTanggal = document.getElementById('absTanggal');
@@ -170,43 +325,210 @@
 
     absTanggal.valueAsDate = new Date();
 
-    async function muatDataAbsensi(kelas) {
+    async function ambilTabel(namaTabel) {
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/absensi?select=*&order=id.desc`, { headers });
-        if (!res.ok) {
-          tbodyAbsensi.innerHTML = '<tr><td colspan="7">Belum ada data absensi.</td></tr>';
-          return;
-        }
-        const rows = await res.json();
-        const filtered = kelas
-          ? rows.filter((r) => !r.kelas || r.kelas.toString().trim().toLowerCase() === kelas.toLowerCase())
-          : rows;
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${encodeURIComponent(namaTabel)}?select=*`, { headers });
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data) ? data : [];
+      } catch (_) {
+        return [];
+      }
+    }
 
-        if (!filtered.length) {
-          tbodyAbsensi.innerHTML = '<tr><td colspan="7">Belum ada data absensi.</td></tr>';
-          return;
-        }
+    function ringkasBaris(obj) {
+      if (!obj || typeof obj !== 'object') return '-';
+      const parts = Object.entries(obj)
+        .filter(([k, v]) => k !== 'id' && k !== 'created_at' && v !== null && v !== '')
+        .slice(0, 5)
+        .map(([k, v]) => `${k}: ${v}`);
+      return parts.length ? parts.join(' | ') : JSON.stringify(obj);
+    }
 
-        tbodyAbsensi.innerHTML = filtered.map((r, i) => `
+    function aturPeran(role) {
+      currentRole = role;
+      if (role === 'kamad') {
+        infoPengguna.innerHTML = '<strong>Kepala Madrasah</strong> (kamad) — Akses: <strong>Semua Kelas &amp; Rekap Madrasah</strong>';
+        tabKamad.classList.remove('hidden');
+        bukaTab('kamad');
+        muatDataKamad();
+      } else if (role === 'wali_kelas') {
+        infoPengguna.innerHTML = '<strong>Fisti Sucia Ningrum</strong> (wali_kelas) — Kelas: <strong>1A</strong>';
+        tabKamad.classList.add('hidden');
+        absKelas.value = '1A';
+        absKelas.readOnly = true;
+        bukaTab('absensi');
+      } else {
+        infoPengguna.innerHTML = '<strong>Admin Madrasah</strong> (admin) — Kelas: <strong>Semua Kelas</strong>';
+        tabKamad.classList.add('hidden');
+        absKelas.readOnly = false;
+        bukaTab('siswa');
+      }
+    }
+
+    function bukaTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      panelSiswa.classList.toggle('hidden', tabName !== 'siswa');
+      panelAbsensi.classList.toggle('hidden', tabName !== 'absensi');
+      panelPrestasi.classList.toggle('hidden', tabName !== 'prestasi');
+      panelPelanggaran.classList.toggle('hidden', tabName !== 'pelanggaran');
+      panelKamad.classList.toggle('hidden', !(currentRole === 'kamad' && tabName === 'kamad'));
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.tab;
+        bukaTab(t);
+        if (t === 'siswa') muatDataSiswa();
+        if (t === 'absensi') muatDataAbsensi();
+        if (t === 'prestasi') muatDataPrestasi();
+        if (t === 'pelanggaran') muatDataPelanggaran();
+        if (t === 'kamad') muatDataKamad();
+      });
+    });
+
+    pilihPeran.addEventListener('change', (e) => {
+      aturPeran(e.target.value);
+      muatSemua();
+    });
+
+    document.getElementById('btnRefreshSemua').addEventListener('click', muatSemua);
+
+    async function muatDataSiswa() {
+      const tbody = document.getElementById('tbodySiswa');
+      let rows = await ambilTabel('data siswa');
+      if (!rows.length) rows = await ambilTabel('siswa');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="9">Belum ada data siswa atau tabel belum memiliki data.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.nisn || '-'}</td>
+          <td>${r.nama_siswa || r.nama || '-'}</td>
+          <td>${r.jenis_kelamin || r.jk || '-'}</td>
+          <td>${r.tempat_lahir || '-'}</td>
+          <td>${r.tanggal_lahir || '-'}</td>
+          <td>${r.alamat || '-'}</td>
+          <td>${r.kelas || '-'}</td>
+          <td>${r.tahun_masuk || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function muatDataAbsensi() {
+      const rows = await ambilTabel('absensi');
+      const filtered = currentRole === 'wali_kelas'
+        ? rows.filter((r) => !r.kelas || r.kelas.toString().trim().toLowerCase() === '1a')
+        : rows;
+
+      if (!filtered.length) {
+        tbodyAbsensi.innerHTML = '<tr><td colspan="7">Belum ada data absensi.</td></tr>';
+        return;
+      }
+
+      tbodyAbsensi.innerHTML = filtered.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.tanggal || '-'}</td>
+          <td>${r.kelas || '-'}</td>
+          <td>${r.nisn || '-'}</td>
+          <td>${r.nama_siswa || '-'}</td>
+          <td>${r.status || r.keterangan || '-'}</td>
+          <td>${r.keterangan || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function muatDataPrestasi() {
+      const tbody = document.getElementById('tbodyPrestasi');
+      let rows = await ambilTabel('prestasi');
+      if (!rows.length) rows = await ambilTabel('data_prestasi');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="2">Belum ada data prestasi.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${ringkasBaris(r)}</td></tr>`).join('');
+    }
+
+    async function muatDataPelanggaran() {
+      const tbody = document.getElementById('tbodyPelanggaran');
+      let rows = await ambilTabel('pelanggaran');
+      if (!rows.length) rows = await ambilTabel('data_pelanggaran');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="2">Belum ada data pelanggaran.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${ringkasBaris(r)}</td></tr>`).join('');
+    }
+
+    async function muatDataKamad() {
+      const [siswaA, siswaB, absensi, prestasiA, prestasiB, pelanggaranA, pelanggaranB, jadwal, ekskul, pengumuman, dokumen] = await Promise.all([
+        ambilTabel('data siswa'),
+        ambilTabel('siswa'),
+        ambilTabel('absensi'),
+        ambilTabel('prestasi'),
+        ambilTabel('data_prestasi'),
+        ambilTabel('pelanggaran'),
+        ambilTabel('data_pelanggaran'),
+        ambilTabel('data_jadwal'),
+        ambilTabel('data_ekstrakurikuler'),
+        ambilTabel('data_pengumuman'),
+        ambilTabel('dokumen')
+      ]);
+
+      const totalSiswa = siswaA.length || siswaB.length;
+      const totalPrestasi = prestasiA.length || prestasiB.length;
+      const totalPelanggaran = pelanggaranA.length || pelanggaranB.length;
+
+      document.getElementById('statSiswa').textContent = totalSiswa;
+      document.getElementById('statAbsensi').textContent = absensi.length;
+      document.getElementById('statPrestasi').textContent = totalPrestasi;
+      document.getElementById('statPelanggaran').textContent = totalPelanggaran;
+      document.getElementById('statJadwal').textContent = jadwal.length;
+      document.getElementById('statEkskul').textContent = ekskul.length;
+
+      const kAbs = document.getElementById('kamadTbodyAbsensi');
+      if (!absensi.length) {
+        kAbs.innerHTML = '<tr><td colspan="6">Belum ada data absensi.</td></tr>';
+      } else {
+        kAbs.innerHTML = absensi.slice(0, 20).map((r, i) => `
           <tr>
             <td>${i + 1}</td>
             <td>${r.tanggal || '-'}</td>
-            <td>${r.kelas || absKelas.value || '-'}</td>
+            <td>${r.kelas || '-'}</td>
             <td>${r.nisn || '-'}</td>
             <td>${r.nama_siswa || '-'}</td>
-            <td>${r.status || r.keterangan || '-'}</td>
-            <td>${r.keterangan || '-'}</td>
+            <td>${r.keterangan || r.status || '-'}</td>
           </tr>
         `).join('');
-      } catch (_) {
-        tbodyAbsensi.innerHTML = '<tr><td colspan="7">Belum ada data absensi.</td></tr>';
       }
+
+      const kTambahan = document.getElementById('kamadTbodyTambahan');
+      const barisTambahan = [
+        ...jadwal.slice(0, 10).map((r) => ({ sumber: 'data_jadwal', isi: ringkasBaris(r) })),
+        ...ekskul.slice(0, 10).map((r) => ({ sumber: 'data_ekstrakurikuler', isi: ringkasBaris(r) }))
+      ];
+      kTambahan.innerHTML = barisTambahan.length
+        ? barisTambahan.map((b) => `<tr><td><strong>${b.sumber}</strong></td><td>${b.isi}</td></tr>`).join('')
+        : '<tr><td colspan="2">Belum ada data jadwal atau ekstrakurikuler.</td></tr>';
+
+      const kInfo = document.getElementById('kamadTbodyInfo');
+      const barisInfo = [
+        ...pengumuman.slice(0, 10).map((r) => ({ sumber: 'data_pengumuman', isi: ringkasBaris(r) })),
+        ...dokumen.slice(0, 10).map((r) => ({ sumber: 'dokumen', isi: ringkasBaris(r) }))
+      ];
+      kInfo.innerHTML = barisInfo.length
+        ? barisInfo.map((b) => `<tr><td><strong>${b.sumber}</strong></td><td>${b.isi}</td></tr>`).join('')
+        : '<tr><td colspan="2">Belum ada data pengumuman atau dokumen.</td></tr>';
     }
 
     formAbsensi.addEventListener('submit', async (e) => {
       e.preventDefault();
       const tanggal = absTanggal.value;
-      const kelas = absKelas.value.trim();
       const nama_siswa = absNama.value.trim();
       const status = absStatus.value;
       const ketInput = absKeterangan.value.trim();
@@ -219,16 +541,14 @@
       absMsg.className = 'msg';
 
       try {
-        const payload = {
-          tanggal,
-          nama_siswa,
-          keterangan: gabunganKet
-        };
-
         const res = await fetch(`${SUPABASE_URL}/rest/v1/absensi`, {
           method: 'POST',
           headers,
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            tanggal,
+            nama_siswa,
+            keterangan: gabunganKet
+          })
         });
 
         if (!res.ok) {
@@ -242,7 +562,8 @@
           absKeterangan.value = '';
           absMsg.textContent = 'Absensi berhasil disimpan.';
           absMsg.className = 'msg ok';
-          await muatDataAbsensi(kelas);
+          await muatDataAbsensi();
+          if (currentRole === 'kamad') await muatDataKamad();
         }
       } catch (err) {
         absMsg.textContent = `Error: ${err.message}`;
@@ -252,7 +573,20 @@
       }
     });
 
-    muatDataAbsensi(absKelas.value.trim());
+    async function muatSemua() {
+      await Promise.all([
+        muatDataSiswa(),
+        muatDataAbsensi(),
+        muatDataPrestasi(),
+        muatDataPelanggaran()
+      ]);
+      if (currentRole === 'kamad') {
+        await muatDataKamad();
+      }
+    }
+
+    aturPeran('admin');
+    muatSemua();
   </script>
 </body>
 </html>
