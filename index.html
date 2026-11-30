@@ -3,180 +3,244 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Data Siswa - MI Al-Kautsar Banyuroto</title>
+  <title>Portal Data Siswa - MI Al Kautsar Banyuroto</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; padding: 24px; background: #f4f6f8; color: #1f2937; }
-    .container { max-width: 960px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-    h1 { margin-top: 0; font-size: 22px; color: #065f46; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
-    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
-    textarea { min-height: 70px; resize: vertical; }
-    .full { grid-column: 1 / -1; }
-    button { background: #059669; color: #fff; border: none; padding: 11px 18px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
-    button:hover { background: #047857; }
-    #status { margin-top: 12px; font-size: 14px; font-weight: bold; }
-    .ok { color: #065f46; }
-    .err { color: #b91c1c; }
-    hr { margin: 24px 0; border: none; border-top: 1px solid #e5e7eb; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: #f3f6f4; color: #1f2937; }
+    header {
+      background: linear-gradient(135deg, #0f766e, #15803d);
+      color: white;
+      padding: 20px 24px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.9; }
+    .container { max-width: 1050px; margin: 24px auto; padding: 0 16px; }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.15rem;
+      color: #0f766e;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; color: #374151; }
+    input, select, textarea {
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+    .btn {
+      margin-top: 16px;
+      background: #15803d;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #166534; }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .status { margin-top: 12px; font-size: 0.92rem; font-weight: 600; }
+    .status.error { color: #dc2626; }
+    .status.success { color: #15803d; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; white-space: nowrap; }
-    th { background: #ecfdf5; color: #065f46; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; white-space: nowrap; }
+    th { background: #ecfdf5; color: #065f46; font-weight: 700; }
+    tr:hover { background: #f9fafb; }
   </style>
 </head>
 <body>
+
+  <header>
+    <h1>Portal Data Siswa</h1>
+    <p>MI Al Kautsar Banyuroto</p>
+  </header>
+
   <div class="container">
-    <h1>Input Data Siswa — MI Al-Kautsar Banyuroto</h1>
+    <!-- FORM INPUT DATA SISWA -->
+    <div class="card">
+      <h2>Input Data Siswa Baru</h2>
+      <form id="formSiswa">
+        <div class="grid">
+          <div class="form-group">
+            <label for="nisn">NISN</label>
+            <input type="text" id="nisn" placeholder="Contoh: 0123456789" />
+          </div>
+          <div class="form-group">
+            <label for="namaSiswa">Nama Siswa *</label>
+            <input type="text" id="namaSiswa" required placeholder="Nama lengkap siswa" />
+          </div>
+          <div class="form-group">
+            <label for="jenisKelamin">Jenis Kelamin *</label>
+            <select id="jenisKelamin" required>
+              <option value="">-- Pilih --</option>
+              <option value="laki-laki">Laki-laki</option>
+              <option value="perempuan">Perempuan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tempatLahir">Tempat Lahir *</label>
+            <input type="text" id="tempatLahir" required placeholder="Contoh: Magelang" />
+          </div>
+          <div class="form-group">
+            <label for="tanggalLahir">Tanggal Lahir *</label>
+            <input type="date" id="tanggalLahir" required />
+          </div>
+          <div class="form-group">
+            <label for="kelas">Kelas *</label>
+            <input type="text" id="kelas" required placeholder="Contoh: 1A" />
+          </div>
+          <div class="form-group">
+            <label for="tahunMasuk">Tahun Masuk *</label>
+            <input type="text" id="tahunMasuk" required placeholder="Contoh: 2026" />
+          </div>
+          <div class="form-group full">
+            <label for="alamat">Alamat *</label>
+            <textarea id="alamat" rows="2" required placeholder="Alamat lengkap siswa"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn" id="btnSimpan">Simpan Data Siswa</button>
+        <div id="statusPesan" class="status"></div>
+      </form>
+    </div>
 
-    <form id="formSiswa">
-      <div class="grid">
-        <div>
-          <label for="nisn">NISN</label>
-          <input type="text" id="nisn" required />
-        </div>
-        <div>
-          <label for="nama_siswa">Nama Siswa</label>
-          <input type="text" id="nama_siswa" required />
-        </div>
-        <div>
-          <label for="jenis_kelamin">Jenis Kelamin</label>
-          <select id="jenis_kelamin" required>
-            <option value="">-- Pilih --</option>
-            <option value="Laki-laki">Laki-laki</option>
-            <option value="Perempuan">Perempuan</option>
-          </select>
-        </div>
-        <div>
-          <label for="tempat_lahir">Tempat Lahir</label>
-          <input type="text" id="tempat_lahir" required />
-        </div>
-        <div>
-          <label for="tgl_lahir">Tanggal Lahir</label>
-          <input type="date" id="tgl_lahir" required />
-        </div>
-        <div>
-          <label for="kelas">Kelas</label>
-          <input type="text" id="kelas" placeholder="Contoh: 1A" required />
-        </div>
-        <div>
-          <label for="tahun_masuk">Tahun Masuk</label>
-          <input type="text" id="tahun_masuk" placeholder="Contoh: 2026" required />
-        </div>
-        <div class="full">
-          <label for="alamat">Alamat</label>
-          <textarea id="alamat" required></textarea>
-        </div>
+    <!-- TABEL DAFTAR SISWA -->
+    <div class="card">
+      <h2>Daftar Data Siswa Tersimpan</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>NISN</th>
+              <th>Nama Siswa</th>
+              <th>Jenis Kelamin</th>
+              <th>Tempat Lahir</th>
+              <th>Tanggal Lahir</th>
+              <th>Alamat</th>
+              <th>Kelas</th>
+              <th>Tahun Masuk</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBody">
+            <tr><td colspan="9">Memuat data siswa...</td></tr>
+          </tbody>
+        </table>
       </div>
-
-      <button type="submit" id="btnSimpan">Simpan Data Siswa</button>
-      <div id="status"></div>
-    </form>
-
-    <hr />
-
-    <h2>Daftar Data Siswa Tersimpan</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>NISN</th>
-            <th>Nama Siswa</th>
-            <th>Jenis Kelamin</th>
-            <th>Tempat Lahir</th>
-            <th>Tgl Lahir</th>
-            <th>Alamat</th>
-            <th>Kelas</th>
-            <th>Tahun Masuk</th>
-          </tr>
-        </thead>
-        <tbody id="tbodySiswa">
-          <tr><td colspan="8">Memuat data...</td></tr>
-        </tbody>
-      </table>
     </div>
   </div>
 
   <script>
-    // Ganti dua baris di bawah ini dengan URL dan Publishable/Anon Key proyek Supabase Anda
-    const SUPABASE_URL = "https://fohkzsjuhnvqyqouotir.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_YRTelJORlmkM9SV05s6BRg_WTqY_zTs";
+    // ============================================================
+    // 1. GANTI BAGIAN SUPABASE_ANON_KEY DI BAWAH DENGAN KEY ANDA
+    // ============================================================
+    const SUPABASE_URL = 'https://fohkzsjuhnvqyqouotir.supabase.co';
+    const SUPABASE_ANON_KEY = 'TEMPEL_ANON_PUBLIC_KEY_ANDA_DI_SINI';
 
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const TABEL_SISWA = "data siswa";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const NAMA_TABEL = 'data siswa';
 
-    const formSiswa = document.getElementById("formSiswa");
-    const statusEl = document.getElementById("status");
-    const tbodySiswa = document.getElementById("tbodySiswa");
-    const btnSimpan = document.getElementById("btnSimpan");
+    const formSiswa = document.getElementById('formSiswa');
+    const btnSimpan = document.getElementById('btnSimpan');
+    const statusPesan = document.getElementById('statusPesan');
+    const tabelBody = document.getElementById('tabelBody');
 
-    function setStatus(pesan, isError = false) {
-      statusEl.textContent = pesan;
-      statusEl.className = isError ? "err" : "ok";
-    }
-
+    // Fungsi menampilkan data dari tabel "data siswa"
     async function muatDataSiswa() {
+      tabelBody.innerHTML = '<tr><td colspan="9">Memuat data siswa...</td></tr>';
+
       const { data, error } = await db
-        .from(TABEL_SISWA)
-        .select("*")
-        .order("id", { ascending: false });
+        .from(NAMA_TABEL)
+        .select('*')
+        .order('id', { ascending: false });
 
       if (error) {
-        tbodySiswa.innerHTML = `<tr><td colspan="8">Gagal memuat data: ${error.message}</td></tr>`;
+        tabelBody.innerHTML = `<tr><td colspan="9" style="color:#dc2626;">Gagal memuat data: ${error.message}</td></tr>`;
         return;
       }
 
       if (!data || data.length === 0) {
-        tbodySiswa.innerHTML = `<tr><td colspan="8">Belum ada data siswa.</td></tr>`;
+        tabelBody.innerHTML = '<tr><td colspan="9">Belum ada data siswa.</td></tr>';
         return;
       }
 
-      tbodySiswa.innerHTML = data.map((row) => `
+      tabelBody.innerHTML = data.map((row, index) => `
         <tr>
-          <td>${row.nisn ?? ""}</td>
-          <td>${row["NAMA SISWA"] ?? ""}</td>
-          <td>${row["JENIS KELAMIN"] ?? ""}</td>
-          <td>${row["TEMPAT LAHIR"] ?? ""}</td>
-          <td>${row["TGL LAHIR"] ?? ""}</td>
-          <td>${row.alamat ?? ""}</td>
-          <td>${row.kelas ?? ""}</td>
-          <td>${row["TAHUN MASUK"] ?? ""}</td>
+          <td>${index + 1}</td>
+          <td>${row.nisn || '-'}</td>
+          <td>${row['NAMA SISWA'] || '-'}</td>
+          <td>${row['JENIS KELAMIN'] || '-'}</td>
+          <td>${row['TEMPAT LAHIR'] || '-'}</td>
+          <td>${row['TANGGAL LAHIR'] || '-'}</td>
+          <td>${row['ALAMAT'] || '-'}</td>
+          <td>${row['KELAS'] || '-'}</td>
+          <td>${row['TAHUN MASUK'] || '-'}</td>
         </tr>
-      `).join("");
+      `).join('');
     }
 
-    formSiswa.addEventListener("submit", async (e) => {
+    // Fungsi menyimpan data baru ke tabel "data siswa"
+    formSiswa.addEventListener('submit', async (e) => {
       e.preventDefault();
       btnSimpan.disabled = true;
-      setStatus("Menyimpan data...");
+      btnSimpan.textContent = 'Menyimpan...';
+      statusPesan.textContent = '';
+      statusPesan.className = 'status';
 
       const payload = {
-        nisn: document.getElementById("nisn").value.trim(),
-        "nama siswa": document.getElementById("nama_siswa").value.trim(),
-        "jenis kelamin": document.getElementById("jenis_kelamin").value,
-        "tempat lahir": document.getElementById("tempat_lahir").value.trim(),
-        "tgl lahir": document.getElementById("tgl_lahir").value,
-        alamat: document.getElementById("alamat").value.trim(),
-        kelas: document.getElementById("kelas").value.trim(),
-        "tahun masuk": document.getElementById("tahun_masuk").value.trim()
+        nisn: document.getElementById('nisn').value.trim() || null,
+        'NAMA SISWA': document.getElementById('namaSiswa').value.trim(),
+        'JENIS KELAMIN': document.getElementById('jenisKelamin').value,
+        'TEMPAT LAHIR': document.getElementById('tempatLahir').value.trim(),
+        'TANGGAL LAHIR': document.getElementById('tanggalLahir').value,
+        'ALAMAT': document.getElementById('alamat').value.trim(),
+        'KELAS': document.getElementById('kelas').value.trim(),
+        'TAHUN MASUK': document.getElementById('tahunMasuk').value.trim()
       };
 
-      const { error } = await db.from(TABEL_SISWA).insert([payload]);
+      const { error } = await db.from(NAMA_TABEL).insert([payload]);
 
       btnSimpan.disabled = false;
+      btnSimpan.textContent = 'Simpan Data Siswa';
 
       if (error) {
-        setStatus("Gagal menyimpan: " + error.message, true);
+        statusPesan.textContent = 'Gagal menyimpan: ' + error.message;
+        statusPesan.className = 'status error';
         return;
       }
 
+      statusPesan.textContent = 'Berhasil! Data siswa telah tersimpan.';
+      statusPesan.className = 'status success';
       formSiswa.reset();
-      setStatus("Data siswa berhasil disimpan!");
       muatDataSiswa();
     });
 
+    // Jalankan saat halaman pertama dibuka
     muatDataSiswa();
   </script>
 </body>
