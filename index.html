@@ -3,90 +3,206 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PKKM - MI Al Kautsar Banyuroto</title>
+  <title>Portal Data Siswa & Absensi — MI Al Kautsar Banyuroto</title>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: #f3f6f4; color: #1f2937; }
-    header { background: #15803d; color: white; padding: 18px; text-align: center; }
-    header h1 { margin: 0; font-size: 1.35rem; }
-    .container { max-width: 1000px; margin: 20px auto; padding: 0 14px; }
-    .card { background: white; border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .form-group { display: flex; flex-direction: column; }
-    .form-group.full { grid-column: 1 / -1; }
-    label { font-size: 0.85rem; font-weight: bold; margin-bottom: 4px; }
-    input, select { padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
-    .btn { margin-top: 12px; background: #15803d; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-    .status { margin-top: 10px; font-weight: bold; word-break: break-word; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #1e293b; }
+    header {
+      background: #15803d;
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header small { display: block; opacity: 0.9; font-size: 0.85rem; }
+    .btn-logout {
+      background: #ffffff;
+      color: #15803d;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .container { max-width: 960px; margin: 20px auto; padding: 0 14px; }
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .login-box { max-width: 420px; margin: 40px auto; }
+    h2 { margin-top: 0; font-size: 1.1rem; color: #14532d; }
+    label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .btn-primary {
+      background: #15803d;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #166534; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+    .toolbar input, .toolbar select { margin-bottom: 0; }
+    .ringkasan {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      background: #e2e8f0;
+    }
+    .pill.h { background: #dcfce7; color: #166534; }
+    .pill.s { background: #fef9c3; color: #854d0e; }
+    .pill.i { background: #dbeafe; color: #1e40af; }
+    .pill.a { background: #fee2e2; color: #991b1b; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #dcfce7; color: #14532d; }
+    tr.tidak-masuk { background: #fffbeb; }
+    .aksi-sia { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .btn-sia {
+      min-width: 36px;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      font-weight: bold;
+      cursor: pointer;
+      color: #334155;
+    }
+    .btn-sia.btn-hadir.aktif {
+      background: #15803d;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+    .btn-sia.btn-s.aktif {
+      background: #ca8a04;
+      color: #ffffff;
+      border-color: #ca8a04;
+    }
+    .btn-sia.btn-i.aktif {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .btn-sia.btn-a.aktif {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+    .status-text { margin-top: 10px; font-weight: bold; font-size: 0.9rem; }
     .ok { color: #15803d; }
     .err { color: #dc2626; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 10px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    th { background: #dcfce7; }
-    .table-wrap { overflow-x: auto; }
+    .hidden { display: none !important; }
+    .hint { font-size: 0.85rem; color: #475569; margin: 0 0 12px 0; }
   </style>
 </head>
 <body>
+
   <header>
-    <h1>Dokumen PKKKM — MI Al Kautsar Banyuroto</h1>
+    <div>
+      <h1>Portal Absensi & Data Siswa</h1>
+      <small>MI Al Kautsar Banyuroto</small>
+    </div>
+    <button id="btnLogout" class="btn-logout hidden" type="button">Keluar</button>
   </header>
 
   <div class="container">
-    <div class="card">
-      <h2>Upload Dokumen PKKKM</h2>
-      <form id="formPkkkm">
-        <div class="grid">
-          <div class="form-group">
-            <label>Tahun / Periode</label>
-            <input type="text" id="tahun" value="2026" required />
-          </div>
-          <div class="form-group">
-            <label>Komponen / Kategori PKKKM</label>
-            <select id="komponen" required>
-              <option value="Pengembangan Madrasah">Pengembangan Madrasah</option>
-              <option value="Pelaksanaan Pembelajaran">Pelaksanaan Pembelajaran</option>
-              <option value="Pengembangan GTK">Pengembangan GTK</option>
-              <option value="Sarana & Prasarana">Sarana & Prasarana</option>
-              <option value="Pengelolaan Anggaran">Pengelolaan Anggaran</option>
-              <option value="Prestasi, Budaya & Inovasi">Prestasi, Budaya & Inovasi</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Judul Dokumen</label>
-            <input type="text" id="judul" required placeholder="Contoh: RKTM / Program Kerja" />
-          </div>
-          <div class="form-group">
-            <label>Link Google Drive / URL Dokumen</label>
-            <input type="url" id="linkDok" required placeholder="https://drive.google.com/..." />
-          </div>
-          <div class="form-group full">
-            <label>Catatan</label>
-            <input type="text" id="catatan" placeholder="Opsional" />
-          </div>
-        </div>
-        <button type="submit" class="btn" id="btnSimpan">Simpan Dokumen PKKKM</button>
-        <div id="statusMsg" class="status"></div>
+    <!-- PANEL LOGIN -->
+    <div id="panelLogin" class="card login-box">
+      <h2>Masuk Portal Guru</h2>
+      <p class="hint">Masukkan email guru yang terdaftar aktif untuk mengakses Absensi Siswa.</p>
+      <form id="formLogin">
+        <label for="inputEmail">Email Terdaftar</label>
+        <input type="email" id="inputEmail" required placeholder="contoh: guru1a@portal.sch.id" />
+        <button type="submit" class="btn-primary" id="btnLogin" style="width:100%;">Masuk Portal</button>
+        <div id="loginMsg" class="status-text"></div>
       </form>
     </div>
 
-    <div class="card">
-      <h2>Daftar Dokumen PKKKM</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Tahun</th>
-              <th>Kategori PKKKM</th>
-              <th>Judul Dokumen</th>
-              <th>Link</th>
-              <th>Catatan</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyDok">
-            <tr><td colspan="6">Memuat...</td></tr>
-          </tbody>
-        </table>
+    <!-- PANEL UTAMA ABSENSI -->
+    <div id="panelUtama" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h2 style="margin:0;">Input Absensi Harian</h2>
+          <span id="infoUser" style="font-size:0.88rem; font-weight:bold; color:#15803d;"></span>
+        </div>
+        <p class="hint">
+          Semua siswa otomatis tercatat <strong>Hadir</strong>. Klik tombol <strong>S</strong> (Sakit), <strong>I</strong> (Izin), atau <strong>A</strong> (Alfa) hanya pada siswa yang <strong>tidak masuk</strong>, lalu tekan <strong>Simpan Absensi</strong>.
+        </p>
+
+        <div class="toolbar">
+          <div>
+            <label for="tglAbsensi">Tanggal Absensi</label>
+            <input type="date" id="tglAbsensi" />
+          </div>
+          <div>
+            <label for="pilihKelas">Kelas</label>
+            <select id="pilihKelas"></select>
+          </div>
+          <div>
+            <button type="button" id="btnSimpanAbsensi" class="btn-primary" style="width:100%;">Simpan Absensi</button>
+          </div>
+        </div>
+
+        <div class="ringkasan">
+          <span class="pill">Total: <span id="cntTotal">0</span></span>
+          <span class="pill h">Hadir: <span id="cntH">0</span></span>
+          <span class="pill s">Sakit (S): <span id="cntS">0</span></span>
+          <span class="pill i">Izin (I): <span id="cntI">0</span></span>
+          <span class="pill a">Alfa (A): <span id="cntA">0</span></span>
+        </div>
+
+        <div id="absensiMsg" class="status-text"></div>
+      </div>
+
+      <div class="card">
+        <h2>Daftar Siswa — Absensi Kelas</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:52px;">No</th>
+                <th>Nama Siswa</th>
+                <th style="width:85px;">Kelas</th>
+                <th style="width:230px;">Keterangan (Klik S / I / A jika tidak masuk)</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySiswa">
+              <tr><td colspan="4">Memuat data siswa...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -94,7 +210,6 @@
   <script>
     const SUPABASE_URL = 'https://fohkzsjuhnvqyqouotir.supabase.co';
     const API_KEY = 'sb_publishable_YRTelJORlmkM9SV05s6BRg_WTqY_zTs';
-    const ENDPOINT = `${SUPABASE_URL}/rest/v1/dokumen_pkkkm`;
 
     const headers = {
       'apikey': API_KEY,
@@ -103,71 +218,320 @@
       'Prefer': 'return=representation'
     };
 
-    const formPkkkm = document.getElementById('formPkkkm');
-    const statusMsg = document.getElementById('statusMsg');
-    const tbodyDok = document.getElementById('tbodyDok');
+    let currentUser = null;
+    let daftarSiswaKelas = [];
+    let statusMap = {}; // key: id/nis/nama, value: 'H' | 'S' | 'I' | 'A'
 
-    async function muatDokumen() {
+    const panelLogin = document.getElementById('panelLogin');
+    const panelUtama = document.getElementById('panelUtama');
+    const btnLogout = document.getElementById('btnLogout');
+    const formLogin = document.getElementById('formLogin');
+    const loginMsg = document.getElementById('loginMsg');
+    const infoUser = document.getElementById('infoUser');
+    const tglAbsensi = document.getElementById('tglAbsensi');
+    const pilihKelas = document.getElementById('pilihKelas');
+    const tbodySiswa = document.getElementById('tbodySiswa');
+    const absensiMsg = document.getElementById('absensiMsg');
+    const btnSimpanAbsensi = document.getElementById('btnSimpanAbsensi');
+
+    // Set tanggal hari ini (WIB / lokal)
+    function todayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+    }
+    tglAbsensi.value = todayISO();
+
+    // Cek sesi tersimpan
+    const savedUser = localStorage.getItem('mi_alkautsar_user');
+    if (savedUser) {
       try {
-        const res = await fetch(`${ENDPOINT}?select=*`, { headers });
-        const txt = await res.text();
-        if (!res.ok) {
-          tbodyDok.innerHTML = `<tr><td colspan="6" class="err">Error (${res.status}): ${txt}</td></tr>`;
-          return;
-        }
-        const data = JSON.parse(txt);
-        if (!data.length) {
-          tbodyDok.innerHTML = '<tr><td colspan="6">Belum ada dokumen PKKKM tersimpan. (Koneksi Supabase OK)</td></tr>';
-          return;
-        }
-        tbodyDok.innerHTML = data.map((d, i) => `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${d.tahun_periode || '-'}</td>
-            <td><strong>${d.rumah_pkkkm || '-'}</strong></td>
-            <td>${d.judul_dokumen || '-'}</td>
-            <td>${d.link_atau_file ? `<a href="${d.link_atau_file}" target="_blank" rel="noopener">Buka</a>` : '-'}</td>
-            <td>${d.catatan || '-'}</td>
-          </tr>
-        `).join('');
-      } catch (e) {
-        tbodyDok.innerHTML = `<tr><td colspan="6" class="err">Gagal: ${e.message}</td></tr>`;
+        currentUser = JSON.parse(savedUser);
+        bukaDashboard();
+      } catch (_) {
+        localStorage.removeItem('mi_alkautsar_user');
       }
     }
 
-    formPkkkm.addEventListener('submit', async (e) => {
+    // Proses Login ke tabel data_user
+    formLogin.addEventListener('submit', async (e) => {
       e.preventDefault();
-      statusMsg.textContent = 'Menyimpan...';
-      statusMsg.className = 'status';
-      const payload = {
-        tahun_periode: document.getElementById('tahun').value.trim() || '2026',
-        rumah_pkkkm: document.getElementById('komponen').value,
-        judul_dokumen: document.getElementById('judul').value.trim(),
-        link_atau_file: document.getElementById('linkDok').value.trim(),
-        catatan: document.getElementById('catatan').value.trim() || null,
-        diunggah_oleh: 'kamad'
-      };
+      const email = document.getElementById('inputEmail').value.trim().toLowerCase();
+      if (!email) return;
+
+      loginMsg.textContent = 'Memeriksa akun...';
+      loginMsg.className = 'status-text';
+
       try {
-        const res = await fetch(ENDPOINT, { method: 'POST', headers, body: JSON.stringify(payload) });
-        const txt = await res.text();
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/data_user?email=eq.${encodeURIComponent(email)}&select=*`, { headers });
+        const data = await res.json();
+
         if (!res.ok) {
-          statusMsg.textContent = `Gagal (${res.status}): ${txt}`;
-          statusMsg.className = 'status err';
+          loginMsg.textContent = `Gagal terhubung ke database (${res.status}).`;
+          loginMsg.className = 'status-text err';
           return;
         }
-        statusMsg.textContent = 'Dokumen PKKKM tersimpan!';
-        statusMsg.className = 'status ok';
-        document.getElementById('judul').value = '';
-        document.getElementById('linkDok').value = '';
-        document.getElementById('catatan').value = '';
-        muatDokumen();
+
+        if (!data || data.length === 0) {
+          loginMsg.textContent = 'Email belum terdaftar di data_user.';
+          loginMsg.className = 'status-text err';
+          return;
+        }
+
+        const user = data[0];
+        if ((user.status || '').toLowerCase() !== 'aktif') {
+          loginMsg.textContent = 'Akun belum berstatus aktif. Hubungi admin madrasah.';
+          loginMsg.className = 'status-text err';
+          return;
+        }
+
+        currentUser = user;
+        localStorage.setItem('mi_alkautsar_user', JSON.stringify(user));
+        loginMsg.textContent = '';
+        bukaDashboard();
       } catch (err) {
-        statusMsg.textContent = `Gagal: ${err.message}`;
-        statusMsg.className = 'status err';
+        loginMsg.textContent = `Kesalahan jaringan: ${err.message}`;
+        loginMsg.className = 'status-text err';
       }
     });
 
-    muatDokumen();
+    btnLogout.addEventListener('click', () => {
+      localStorage.removeItem('mi_alkautsar_user');
+      currentUser = null;
+      panelUtama.classList.add('hidden');
+      btnLogout.classList.add('hidden');
+      panelLogin.classList.remove('hidden');
+    });
+
+    async function bukaDashboard() {
+      panelLogin.classList.add('hidden');
+      panelUtama.classList.remove('hidden');
+      btnLogout.classList.remove('hidden');
+
+      const nama = currentUser.nama_lengkap || currentUser.nama || currentUser.email;
+      const role = currentUser.role || 'Guru';
+      infoUser.textContent = `${nama} (${role})`;
+
+      await siapkanPilihanKelas();
+      await muatSiswaDanAbsensi();
+    }
+
+    async function ambilSemuaSiswa() {
+      // Coba tabel "data siswa" terlebih dahulu, lalu fallback ke "siswa"
+      const kandidatTabel = ['data%20siswa', 'siswa'];
+      for (const tbl of kandidatTabel) {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${tbl}?select=*`, { headers });
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows)) return rows;
+        }
+      }
+      return [];
+    }
+
+    async function siapkanPilihanKelas() {
+      const semuaSiswa = await ambilSemuaSiswa();
+      const setKelas = new Set();
+      semuaSiswa.forEach((s) => {
+        const k = (s.kelas || s.Kelas || s.rombel || '').toString().trim();
+        if (k) setKelas.add(k);
+      });
+
+      const daftarKelas = Array.from(setKelas).sort();
+      const kelasUser = (currentUser.kelas || '').toString().trim();
+      const roleUser = (currentUser.role || '').toLowerCase();
+      const isAdminAtauKamad = ['admin', 'kamad', 'kepala_madrasah', 'operator'].includes(roleUser) || !kelasUser || kelasUser.toLowerCase() === 'semua';
+
+      pilihKelas.innerHTML = '';
+      if (isAdminAtauKamad) {
+        const list = daftarKelas.length ? daftarKelas : ['1A', '1B', '2A', '2B', '3A', '3B', '4A', '4B', '5A', '5B', '6A', '6B'];
+        list.forEach((k) => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = `Kelas ${k}`;
+          pilihKelas.appendChild(opt);
+        });
+        if (kelasUser && list.includes(kelasUser)) {
+          pilihKelas.value = kelasUser;
+        }
+      } else {
+        const opt = document.createElement('option');
+        opt.value = kelasUser;
+        opt.textContent = `Kelas ${kelasUser}`;
+        pilihKelas.appendChild(opt);
+      }
+
+      window._cacheSemuaSiswa = semuaSiswa;
+    }
+
+    pilihKelas.addEventListener('change', muatSiswaDanAbsensi);
+    tglAbsensi.addEventListener('change', muatSiswaDanAbsensi);
+
+    function getNamaSiswa(s) {
+      return (s.nama_siswa || s.nama_lengkap || s.nama || s.Nama || 'Tanpa Nama').toString().trim();
+    }
+
+    function getKelasSiswa(s) {
+      return (s.kelas || s.Kelas || s.rombel || '').toString().trim();
+    }
+
+    function getIdSiswa(s, idx) {
+      return (s.nis || s.nisn || s.id || `${getKelasSiswa(s)}_${idx}`).toString();
+    }
+
+    async function muatSiswaDanAbsensi() {
+      absensiMsg.textContent = '';
+      tbodySiswa.innerHTML = '<tr><td colspan="4">Memuat daftar siswa...</td></tr>';
+
+      const kelasDipilih = pilihKelas.value;
+      const tanggal = tglAbsensi.value;
+      const semua = window._cacheSemuaSiswa || await ambilSemuaSiswa();
+
+      daftarSiswaKelas = semua
+        .filter((s) => getKelasSiswa(s).toLowerCase() === kelasDipilih.toLowerCase())
+        .sort((a, b) => getNamaSiswa(a).localeCompare(getNamaSiswa(b), 'id'));
+
+      // Default semua siswa: Hadir ('H')
+      statusMap = {};
+      daftarSiswaKelas.forEach((s, idx) => {
+        statusMap[getIdSiswa(s, idx)] = 'H';
+      });
+
+      // Cek apakah sudah ada data absensi tersimpan di tabel presensi pada tanggal & kelas tersebut
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/presensi?tanggal=eq.${encodeURIComponent(tanggal)}&select=*`, { headers });
+        if (res.ok) {
+          const existing = await res.json();
+          existing.forEach((row) => {
+            const stRaw = (row.status || row.keterangan || '').toString().trim().toUpperCase();
+            let kode = 'H';
+            if (stRaw.startsWith('S')) kode = 'S';
+            else if (stRaw.startsWith('I')) kode = 'I';
+            else if (stRaw.startsWith('A')) kode = 'A';
+
+            daftarSiswaKelas.forEach((s, idx) => {
+              const sid = getIdSiswa(s, idx);
+              const namaS = getNamaSiswa(s).toLowerCase();
+              const rowNama = (row.nama_siswa || row.nama || '').toString().trim().toLowerCase();
+              const rowNis = (row.nis || row.siswa_id || '').toString().trim();
+              if ((rowNis && rowNis === sid) || (rowNama && rowNama === namaS)) {
+                statusMap[sid] = kode;
+              }
+            });
+          });
+        }
+      } catch (_) {}
+
+      renderTabelSiswa();
+    }
+
+    function renderTabelSiswa() {
+      if (!daftarSiswaKelas.length) {
+        tbodySiswa.innerHTML = '<tr><td colspan="4">Belum ada data siswa pada kelas ini.</td></tr>';
+        updateRingkasan();
+        return;
+      }
+
+      tbodySiswa.innerHTML = daftarSiswaKelas.map((s, idx) => {
+        const sid = getIdSiswa(s, idx);
+        const nama = getNamaSiswa(s);
+        const kelas = getKelasSiswa(s);
+        const st = statusMap[sid] || 'H';
+        const trClass = st !== 'H' ? 'tidak-masuk' : '';
+
+        return `
+          <tr class="${trClass}" data-sid="${sid}">
+            <td>${idx + 1}</td>
+            <td><strong>${nama}</strong></td>
+            <td>${kelas}</td>
+            <td>
+              <div class="aksi-sia">
+                <button type="button" class="btn-sia btn-hadir ${st === 'H' ? 'aktif' : ''}" data-sid="${sid}" data-val="H">Hadir</button>
+                <button type="button" class="btn-sia btn-s ${st === 'S' ? 'aktif' : ''}" data-sid="${sid}" data-val="S" title="Sakit">S</button>
+                <button type="button" class="btn-sia btn-i ${st === 'I' ? 'aktif' : ''}" data-sid="${sid}" data-val="I" title="Izin">I</button>
+                <button type="button" class="btn-sia btn-a ${st === 'A' ? 'aktif' : ''}" data-sid="${sid}" data-val="A" title="Alfa">A</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateRingkasan();
+    }
+
+    tbodySiswa.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-sia');
+      if (!btn) return;
+      const sid = btn.dataset.sid;
+      const val = btn.dataset.val;
+      statusMap[sid] = val;
+      renderTabelSiswa();
+    });
+
+    function updateRingkasan() {
+      const vals = Object.values(statusMap);
+      document.getElementById('cntTotal').textContent = daftarSiswaKelas.length;
+      document.getElementById('cntH').textContent = vals.filter((v) => v === 'H').length;
+      document.getElementById('cntS').textContent = vals.filter((v) => v === 'S').length;
+      document.getElementById('cntI').textContent = vals.filter((v) => v === 'I').length;
+      document.getElementById('cntA').textContent = vals.filter((v) => v === 'A').length;
+    }
+
+    // Simpan Absensi ke tabel presensi di Supabase
+    btnSimpanAbsensi.addEventListener('click', async () => {
+      if (!daftarSiswaKelas.length) return;
+
+      const tanggal = tglAbsensi.value;
+      const kelas = pilihKelas.value;
+      const labelStatus = { H: 'Hadir', S: 'Sakit', I: 'Izin', A: 'Alfa' };
+
+      btnSimpanAbsensi.disabled = true;
+      absensiMsg.textContent = 'Menyimpan absensi...';
+      absensiMsg.className = 'status-text';
+
+      try {
+        // Hapus data lama di tanggal & kelas yang sama agar tidak dobel saat disimpan ulang
+        await fetch(`${SUPABASE_URL}/rest/v1/presensi?tanggal=eq.${encodeURIComponent(tanggal)}&kelas=eq.${encodeURIComponent(kelas)}`, {
+          method: 'DELETE',
+          headers
+        });
+
+        const records = daftarSiswaKelas.map((s, idx) => {
+          const sid = getIdSiswa(s, idx);
+          const kode = statusMap[sid] || 'H';
+          return {
+            tanggal,
+            kelas,
+            nis: sid,
+            nama_siswa: getNamaSiswa(s),
+            status: labelStatus[kode],
+            keterangan: kode,
+            diinput_oleh: currentUser.email || ''
+          };
+        });
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/presensi`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(records)
+        });
+
+        if (!res.ok) {
+          const errTxt = await res.text();
+          absensiMsg.textContent = `Gagal menyimpan (${res.status}): ${errTxt}`;
+          absensiMsg.className = 'status-text err';
+        } else {
+          const tidakMasuk = records.filter((r) => r.keterangan !== 'H').length;
+          absensiMsg.textContent = `Absensi Kelas ${kelas} (${tanggal}) berhasil disimpan! (${tidakMasuk} siswa tidak masuk)`;
+          absensiMsg.className = 'status-text ok';
+        }
+      } catch (err) {
+        absensiMsg.textContent = `Gagal menyimpan: ${err.message}`;
+        absensiMsg.className = 'status-text err';
+      } finally {
+        btnSimpanAbsensi.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>
