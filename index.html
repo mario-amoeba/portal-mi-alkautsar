@@ -1,25 +1,590 @@
-<div class="card">
-  <h2>Tambah Siswa</h2>
-  <form id="formTambahSiswa">
-    <div class="grid-form">
-      <div>
-        <label for="inputNisnSiswa">NISN</label>
-        <input type="text" id="inputNisnSiswa" placeholder="Opsional / NISN" />
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Madrasah — MI Al Kautsar Banyuroto</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: #f3f6f4; color: #1f2937; }
+    .wrap { max-width: 1120px; margin: 18px auto; padding: 0 14px; }
+    .topbar {
+      background: #e9f6ee;
+      border: 1px solid #cce8d6;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .user-info { font-size: 0.95rem; }
+    .btn-keluar {
+      background: #4b5563;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: #ffffff;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .tab-btn.active {
+      background: #15803d;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      margin-bottom: 18px;
+      border: 1px solid #e5e7eb;
+    }
+    h2 { margin: 0 0 14px 0; font-size: 1.25rem; color: #111827; }
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; color: #374151; }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #ffffff;
+    }
+    input[readonly] { background: #f1f5f9; color: #475569; font-weight: 600; }
+    .btn-simpan {
+      background: #15803d;
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-simpan:hover { background: #166534; }
+    .btn-simpan:disabled { opacity: 0.6; cursor: not-allowed; }
+    .ringkasan-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 14px 0;
+    }
+    .badge-sum {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+    .badge-sum.h { background: #dcfce7; color: #166534; }
+    .badge-sum.s { background: #fef9c3; color: #854d0e; }
+    .badge-sum.i { background: #dbeafe; color: #1e40af; }
+    .badge-sum.a { background: #fee2e2; color: #991b1b; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; }
+    tr.row-absen { background: #fffbeb; }
+    .sia-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sia {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-sia.opt-h.aktif { background: #15803d; color: #ffffff; border-color: #15803d; }
+    .btn-sia.opt-s.aktif { background: #d97706; color: #ffffff; border-color: #d97706; }
+    .btn-sia.opt-i.aktif { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+    .btn-sia.opt-a.aktif { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+    .ket-input {
+      width: 100%;
+      min-width: 140px;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .msg { margin-top: 10px; font-weight: 700; font-size: 0.9rem; }
+    .msg.ok { color: #15803d; }
+    .msg.err { color: #dc2626; }
+    .hidden { display: none !important; }
+    .login-card { max-width: 420px; margin: 48px auto; }
+  </style>
+</head>
+<body>
+
+  <!-- PANEL LOGIN -->
+  <div id="panelLogin" class="wrap">
+    <div class="card login-card">
+      <h2>Masuk Portal MI Al Kautsar</h2>
+      <p style="font-size:0.88rem; color:#4b5563; margin-top:0;">Masukkan email guru yang terdaftar aktif.</p>
+      <form id="formLogin">
+        <label for="emailLogin">Email Guru</label>
+        <input type="email" id="emailLogin" required placeholder="nama@email.com" />
+        <button type="submit" class="btn-simpan" style="width:100%;">Masuk</button>
+        <div id="loginMsg" class="msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANEL PORTAL -->
+  <div id="panelPortal" class="wrap hidden">
+    <div class="topbar">
+      <div class="user-info" id="barUser">Memuat pengguna...</div>
+      <button type="button" class="btn-keluar" id="btnKeluar">Keluar</button>
+    </div>
+
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn" data-tab="siswa">Data Siswa</button>
+      <button type="button" class="tab-btn active" data-tab="absensi">Absensi Siswa</button>
+      <button type="button" class="tab-btn" data-tab="prestasi">Prestasi Siswa</button>
+      <button type="button" class="tab-btn" data-tab="pelanggaran">Pelanggaran &amp; Poin</button>
+    </div>
+
+    <!-- TAB ABSENSI SISWA -->
+    <div id="tab-absensi" class="tab-content">
+      <div class="card">
+        <h2>Input Absensi Siswa</h2>
+        <div class="grid-form">
+          <div>
+            <label for="absTanggal">Tanggal *</label>
+            <input type="date" id="absTanggal" />
+          </div>
+          <div>
+            <label for="absKelas">Kelas *</label>
+            <input type="text" id="absKelas" readonly />
+          </div>
+        </div>
+
+        <p style="font-size:0.86rem; color:#4b5563; margin:0 0 8px 0;">
+          Semua siswa otomatis <strong>Hadir</strong>. Klik <strong>S</strong> (Sakit), <strong>I</strong> (Izin), atau <strong>A</strong> (Alfa) hanya untuk anak yang <strong>tidak masuk</strong>.
+        </p>
+
+        <div class="ringkasan-bar">
+          <span class="badge-sum">Total Siswa: <span id="sumTotal">0</span></span>
+          <span class="badge-sum h">Hadir: <span id="sumH">0</span></span>
+          <span class="badge-sum s">Sakit (S): <span id="sumS">0</span></span>
+          <span class="badge-sum i">Izin (I): <span id="sumI">0</span></span>
+          <span class="badge-sum a">Alfa (A): <span id="sumA">0</span></span>
+        </div>
+
+        <button type="button" class="btn-simpan" id="btnSimpanAbsensi">Simpan Absensi</button>
+        <div id="absMsg" class="msg"></div>
       </div>
-      <div>
-        <label for="inputNamaSiswa">Nama *</label>
-        <input type="text" id="inputNamaSiswa" required placeholder="Nama lengkap siswa" />
-      </div>
-      <div>
-        <label for="inputTahunMasukSiswa">Tahun Masuk</label>
-        <input type="text" id="inputTahunMasukSiswa" placeholder="Contoh: 2026" />
-      </div>
-      <div>
-        <label for="inputAlamatSiswa">Alamat</label>
-        <input type="text" id="inputAlamatSiswa" placeholder="Alamat siswa" />
+
+      <div class="card">
+        <h2 id="judulRekapAbsensi">Rekap Absensi Siswa</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:46px;">No</th>
+                <th>NISN</th>
+                <th>Nama Siswa</th>
+                <th style="width:220px;">Absensi (Klik S / I / A jika tidak masuk)</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAbsensi">
+              <tr><td colspan="5">Memuat daftar siswa...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
-    <button type="submit" class="btn-simpan" id="btnTambahSiswa">Tambah Siswa</button>
-    <div id="siswaMsg" class="msg"></div>
-  </form>
-</div>
+
+    <!-- TAB DATA SISWA -->
+    <div id="tab-siswa" class="tab-content hidden">
+      <div class="card">
+        <h2 id="judulDaftarSiswa">Daftar Data Siswa</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:46px;">No</th>
+                <th>NISN</th>
+                <th>Nama Siswa</th>
+                <th>Kelas</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDataSiswa">
+              <tr><td colspan="4">Memuat data siswa...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-prestasi" class="tab-content hidden">
+      <div class="card">
+        <h2>Prestasi Siswa</h2>
+        <p style="color:#4b5563; margin:0;">Modul prestasi siswa siap dikembangkan pada tahap berikutnya.</p>
+      </div>
+    </div>
+
+    <div id="tab-pelanggaran" class="tab-content hidden">
+      <div class="card">
+        <h2>Pelanggaran &amp; Poin</h2>
+        <p style="color:#4b5563; margin:0;">Modul pelanggaran &amp; poin siap dikembangkan pada tahap berikutnya.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://fohkzsjuhnvqyqouotir.supabase.co';
+    const API_KEY = 'sb_publishable_YRTelJORlmkM9SV05s6BRg_WTqY_zTs';
+
+    const headers = {
+      'apikey': API_KEY,
+      'Authorization': `Bearer ${API_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+
+    let currentUser = null;
+    let siswaKelas = [];
+    let stateAbsen = {};
+
+    const panelLogin = document.getElementById('panelLogin');
+    const panelPortal = document.getElementById('panelPortal');
+    const formLogin = document.getElementById('formLogin');
+    const loginMsg = document.getElementById('loginMsg');
+    const barUser = document.getElementById('barUser');
+    const btnKeluar = document.getElementById('btnKeluar');
+    const absTanggal = document.getElementById('absTanggal');
+    const absKelas = document.getElementById('absKelas');
+    const judulDaftarSiswa = document.getElementById('judulDaftarSiswa');
+    const judulRekapAbsensi = document.getElementById('judulRekapAbsensi');
+    const tbodyAbsensi = document.getElementById('tbodyAbsensi');
+    const tbodyDataSiswa = document.getElementById('tbodyDataSiswa');
+    const btnSimpanAbsensi = document.getElementById('btnSimpanAbsensi');
+    const absMsg = document.getElementById('absMsg');
+
+    function todayLocal() {
+      const d = new Date();
+      const tz = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+    }
+    absTanggal.value = todayLocal();
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach((c) => c.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+      });
+    });
+
+    const saved = localStorage.getItem('alkautsar_session');
+    if (saved) {
+      try {
+        currentUser = JSON.parse(saved);
+        masukPortal();
+      } catch (_) {
+        localStorage.removeItem('alkautsar_session');
+      }
+    }
+
+    formLogin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('emailLogin').value.trim().toLowerCase();
+      loginMsg.textContent = 'Memeriksa email...';
+      loginMsg.className = 'msg';
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/data_user?email=eq.${encodeURIComponent(email)}&select=*`, { headers });
+        const rows = await res.json();
+        if (!res.ok || !rows.length) {
+          loginMsg.textContent = 'Email tidak ditemukan di data_user.';
+          loginMsg.className = 'msg err';
+          return;
+        }
+        const u = rows[0];
+        if ((u.status || '').toLowerCase() !== 'aktif') {
+          loginMsg.textContent = 'Akun belum aktif.';
+          loginMsg.className = 'msg err';
+          return;
+        }
+        currentUser = u;
+        localStorage.setItem('alkautsar_session', JSON.stringify(u));
+        loginMsg.textContent = '';
+        masukPortal();
+      } catch (err) {
+        loginMsg.textContent = `Error: ${err.message}`;
+        loginMsg.className = 'msg err';
+      }
+    });
+
+    btnKeluar.addEventListener('click', () => {
+      localStorage.removeItem('alkautsar_session');
+      currentUser = null;
+      panelPortal.classList.add('hidden');
+      panelLogin.classList.remove('hidden');
+    });
+
+    async function ambilSiswa() {
+      for (const tbl of ['data%20siswa', 'siswa']) {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${tbl}?select=*`, { headers });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) return { rows: data, table: tbl };
+        }
+      }
+      return { rows: [], table: 'data%20siswa' };
+    }
+
+    function getNama(s) {
+      return (s.nama_siswa || s.nama_lengkap || s.nama || s.Nama || '').toString().trim();
+    }
+    function getNisn(s) {
+      return (s.nisn || s.nis || '-').toString().trim();
+    }
+    function getKelas(s) {
+      return (s.kelas || s.Kelas || s.rombel || '').toString().trim();
+    }
+    function getKey(s, idx) {
+      return `${getNisn(s)}__${getNama(s)}__${idx}`;
+    }
+
+    async function masukPortal() {
+      panelLogin.classList.add('hidden');
+      panelPortal.classList.remove('hidden');
+
+      const nama = currentUser.nama_lengkap || currentUser.nama || currentUser.email;
+      const role = currentUser.role || 'wali_kelas';
+      const kelas = (currentUser.kelas || '4B').toString().trim();
+
+      barUser.innerHTML = `<strong>${nama}</strong> (${role}) — Kelas: <strong>${kelas}</strong>`;
+      absKelas.value = kelas;
+      judulRekapAbsensi.textContent = `Rekap Absensi Siswa (Kelas ${kelas})`;
+      judulDaftarSiswa.textContent = `Daftar Data Siswa (Kelas ${kelas})`;
+
+      const { rows } = await ambilSiswa();
+      siswaKelas = rows
+        .filter((s) => getKelas(s).toLowerCase() === kelas.toLowerCase())
+        .sort((a, b) => getNama(a).localeCompare(getNama(b), 'id'));
+
+      renderTabDataSiswa(siswaKelas);
+      await muatAbsensiTanggal();
+    }
+
+    function renderTabDataSiswa(list) {
+      if (!list.length) {
+        tbodyDataSiswa.innerHTML = '<tr><td colspan="4">Belum ada data siswa untuk kelas ini.</td></tr>';
+        return;
+      }
+      tbodyDataSiswa.innerHTML = list.map((s, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${getNisn(s)}</td>
+          <td><strong>${getNama(s)}</strong></td>
+          <td>${getKelas(s)}</td>
+        </tr>
+      `).join('');
+    }
+
+    absTanggal.addEventListener('change', muatAbsensiTanggal);
+
+    async function muatAbsensiTanggal() {
+      absMsg.textContent = '';
+      stateAbsen = {};
+      siswaKelas.forEach((s, idx) => {
+        stateAbsen[getKey(s, idx)] = { kode: 'H', ket: '' };
+      });
+
+      const tgl = absTanggal.value;
+      const kls = absKelas.value;
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/presensi?tanggal=eq.${encodeURIComponent(tgl)}&select=*`, { headers });
+        if (res.ok) {
+          const existing = await res.json();
+          existing.forEach((row) => {
+            const rowKls = (row.kelas || '').toString().trim();
+            if (rowKls && kls && rowKls.toLowerCase() !== kls.toLowerCase()) return;
+
+            const raw = (row.keterangan || row.status || '').toString().trim().toUpperCase();
+            let kode = 'H';
+            if (raw === 'S' || raw.startsWith('SAKIT')) kode = 'S';
+            else if (raw === 'I' || raw.startsWith('IZIN')) kode = 'I';
+            else if (raw === 'A' || raw.startsWith('ALFA') || raw.startsWith('ALPHA')) kode = 'A';
+
+            const rowNama = (row.nama_siswa || row.nama || '').toString().trim().toLowerCase();
+            const rowNisn = (row.nisn || row.nis || '').toString().trim();
+            const ketLama = (row.catatan || row.alasan || (['H','S','I','A'].includes(raw) ? '' : (row.keterangan || ''))).toString();
+
+            siswaKelas.forEach((s, idx) => {
+              const key = getKey(s, idx);
+              const cocokNisn = rowNisn && rowNisn !== '-' && rowNisn === getNisn(s);
+              const cocokNama = rowNama && rowNama === getNama(s).toLowerCase();
+              if (cocokNisn || cocokNama) {
+                stateAbsen[key] = { kode, ket: kode === 'H' ? '' : ketLama };
+              }
+            });
+          });
+        }
+      } catch (_) {}
+
+      renderTabelAbsensi();
+    }
+
+    function renderTabelAbsensi() {
+      if (!siswaKelas.length) {
+        tbodyAbsensi.innerHTML = '<tr><td colspan="5">Belum ada siswa pada kelas ini.</td></tr>';
+        updateRingkasan();
+        return;
+      }
+
+      tbodyAbsensi.innerHTML = siswaKelas.map((s, idx) => {
+        const key = getKey(s, idx);
+        const item = stateAbsen[key] || { kode: 'H', ket: '' };
+        const isAbsen = item.kode !== 'H';
+
+        return `
+          <tr class="${isAbsen ? 'row-absen' : ''}">
+            <td>${idx + 1}</td>
+            <td>${getNisn(s)}</td>
+            <td><strong>${getNama(s)}</strong></td>
+            <td>
+              <div class="sia-group">
+                <button type="button" class="btn-sia opt-h ${item.kode === 'H' ? 'aktif' : ''}" data-key="${key}" data-kode="H">Hadir</button>
+                <button type="button" class="btn-sia opt-s ${item.kode === 'S' ? 'aktif' : ''}" data-key="${key}" data-kode="S" title="Sakit">S</button>
+                <button type="button" class="btn-sia opt-i ${item.kode === 'I' ? 'aktif' : ''}" data-key="${key}" data-kode="I" title="Izin">I</button>
+                <button type="button" class="btn-sia opt-a ${item.kode === 'A' ? 'aktif' : ''}" data-key="${key}" data-kode="A" title="Alfa">A</button>
+              </div>
+            </td>
+            <td>
+              <input
+                type="text"
+                class="ket-input"
+                data-key="${key}"
+                value="${(item.ket || '').replace(/"/g, '&quot;')}"
+                placeholder="${isAbsen ? 'Contoh: Demam / surat izin' : '-'}"
+                ${isAbsen ? '' : 'disabled'}
+              />
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateRingkasan();
+    }
+
+    tbodyAbsensi.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-sia');
+      if (!btn) return;
+      const key = btn.dataset.key;
+      const kode = btn.dataset.kode;
+      const prevKet = stateAbsen[key]?.ket || '';
+      stateAbsen[key] = {
+        kode,
+        ket: kode === 'H' ? '' : prevKet
+      };
+      renderTabelAbsensi();
+    });
+
+    tbodyAbsensi.addEventListener('input', (e) => {
+      const inp = e.target.closest('.ket-input');
+      if (!inp) return;
+      const key = inp.dataset.key;
+      if (stateAbsen[key]) {
+        stateAbsen[key].ket = inp.value;
+      }
+    });
+
+    function updateRingkasan() {
+      const list = Object.values(stateAbsen);
+      document.getElementById('sumTotal').textContent = siswaKelas.length;
+      document.getElementById('sumH').textContent = list.filter((x) => x.kode === 'H').length;
+      document.getElementById('sumS').textContent = list.filter((x) => x.kode === 'S').length;
+      document.getElementById('sumI').textContent = list.filter((x) => x.kode === 'I').length;
+      document.getElementById('sumA').textContent = list.filter((x) => x.kode === 'A').length;
+    }
+
+    btnSimpanAbsensi.addEventListener('click', async () => {
+      if (!siswaKelas.length) return;
+      const tgl = absTanggal.value;
+      const kls = absKelas.value;
+      const labelMap = { H: 'Hadir', S: 'Sakit', I: 'Izin', A: 'Alfa' };
+
+      btnSimpanAbsensi.disabled = true;
+      absMsg.textContent = 'Menyimpan absensi...';
+      absMsg.className = 'msg';
+
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/presensi?tanggal=eq.${encodeURIComponent(tgl)}&kelas=eq.${encodeURIComponent(kls)}`, {
+          method: 'DELETE',
+          headers
+        });
+
+        const payload = siswaKelas.map((s, idx) => {
+          const key = getKey(s, idx);
+          const item = stateAbsen[key] || { kode: 'H', ket: '' };
+          return {
+            tanggal: tgl,
+            kelas: kls,
+            nisn: getNisn(s),
+            nama_siswa: getNama(s),
+            status: labelMap[item.kode],
+            keterangan: item.kode,
+            catatan: item.ket || null,
+            diinput_oleh: currentUser.email || ''
+          };
+        });
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/presensi`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          absMsg.textContent = `Gagal simpan (${res.status}): ${errText}`;
+          absMsg.className = 'msg err';
+        } else {
+          const jmlAbsen = payload.filter((p) => p.keterangan !== 'H').length;
+          absMsg.textContent = `Absensi Kelas ${kls} (${tgl}) tersimpan. Tidak masuk: ${jmlAbsen} siswa.`;
+          absMsg.className = 'msg ok';
+        }
+      } catch (err) {
+        absMsg.textContent = `Gagal simpan: ${err.message}`;
+        absMsg.className = 'msg err';
+      } finally {
+        btnSimpanAbsensi.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
