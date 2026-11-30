@@ -17,7 +17,7 @@
     label { font-size: 0.85rem; font-weight: bold; margin-bottom: 4px; }
     input, select { padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
     .btn { margin-top: 12px; background: #15803d; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-    .status { margin-top: 10px; font-weight: bold; }
+    .status { margin-top: 10px; font-weight: bold; word-break: break-word; }
     .ok { color: #15803d; }
     .err { color: #dc2626; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 10px; }
@@ -117,7 +117,7 @@
         }
         const data = JSON.parse(txt);
         if (!data.length) {
-          tbodyDok.innerHTML = '<tr><td colspan="6">Belum ada dokumen PKKKM tersimpan.</td></tr>';
+          tbodyDok.innerHTML = '<tr><td colspan="6">Belum ada dokumen PKKKM tersimpan. (Koneksi Supabase OK)</td></tr>';
           return;
         }
         tbodyDok.innerHTML = data.map((d, i) => `
